@@ -101,8 +101,6 @@ private theorem prime53 : Nat.Prime 53 := by decide +kernel
 
 private theorem prime59 : Nat.Prime 59 := by decide +kernel
 
-private theorem prime61 : Nat.Prime 61 := by decide +kernel
-
 private theorem prime67 : Nat.Prime 67 := by decide +kernel
 
 private theorem prime71 : Nat.Prime 71 := by decide +kernel
@@ -111,13 +109,9 @@ private theorem prime73 : Nat.Prime 73 := by decide +kernel
 
 private theorem prime79 : Nat.Prime 79 := by decide +kernel
 
-private theorem prime83 : Nat.Prime 83 := by decide +kernel
-
 private theorem prime89 : Nat.Prime 89 := by decide +kernel
 
 private theorem prime97 : Nat.Prime 97 := by decide +kernel
-
-private theorem prime101 : Nat.Prime 101 := by decide +kernel
 
 private theorem prime103 : Nat.Prime 103 := by decide +kernel
 
@@ -131,13 +125,9 @@ private theorem prime131 : Nat.Prime 131 := by decide +kernel
 
 private theorem prime137 : Nat.Prime 137 := by decide +kernel
 
-private theorem prime139 : Nat.Prime 139 := by decide +kernel
-
 private theorem prime151 : Nat.Prime 151 := by decide +kernel
 
 private theorem prime157 : Nat.Prime 157 := by decide +kernel
-
-private theorem prime163 : Nat.Prime 163 := by decide +kernel
 
 private theorem prime167 : Nat.Prime 167 := by decide +kernel
 
@@ -147,33 +137,15 @@ private theorem prime179 : Nat.Prime 179 := by decide +kernel
 
 private theorem prime181 : Nat.Prime 181 := by decide +kernel
 
-private theorem prime191 : Nat.Prime 191 := by decide +kernel
-
-private theorem prime193 : Nat.Prime 193 := by decide +kernel
-
-private theorem prime197 : Nat.Prime 197 := by decide +kernel
-
 private theorem prime199 : Nat.Prime 199 := by decide +kernel
 
-private theorem prime223 : Nat.Prime 223 := by decide +kernel
-
 private theorem prime227 : Nat.Prime 227 := by decide +kernel
-
-private theorem prime229 : Nat.Prime 229 := by decide +kernel
 
 private theorem prime233 : Nat.Prime 233 := by decide +kernel
 
 private theorem prime241 : Nat.Prime 241 := by decide +kernel
 
-private theorem prime251 : Nat.Prime 251 := by decide +kernel
-
 private theorem prime263 : Nat.Prime 263 := by decide +kernel
-
-private theorem prime283 : Nat.Prime 283 := by decide +kernel
-
-private theorem prime307 : Nat.Prime 307 := by decide +kernel
-
-private theorem prime311 : Nat.Prime 311 := by decide +kernel
 
 private theorem prime313 : Nat.Prime 313 := by decide +kernel
 
@@ -181,77 +153,29 @@ private theorem prime331 : Nat.Prime 331 := by decide +kernel
 
 private theorem prime349 : Nat.Prime 349 := by decide +kernel
 
-private theorem prime367 : Nat.Prime 367 := by decide +kernel
-
-private theorem prime373 : Nat.Prime 373 := by decide +kernel
-
 private theorem prime379 : Nat.Prime 379 := by decide +kernel
 
 private theorem prime383 : Nat.Prime 383 := by decide +kernel
-
-private theorem prime409 : Nat.Prime 409 := by decide +kernel
-
-private theorem prime419 : Nat.Prime 419 := by decide +kernel
-
-private theorem prime433 : Nat.Prime 433 := by decide +kernel
-
-private theorem prime439 : Nat.Prime 439 := by decide +kernel
-
-private theorem prime443 : Nat.Prime 443 := by decide +kernel
 
 private theorem prime463 : Nat.Prime 463 := by decide +kernel
 
 private theorem prime499 : Nat.Prime 499 := by decide +kernel
 
-private theorem prime571 : Nat.Prime 571 := by decide +kernel
-
-private theorem prime577 : Nat.Prime 577 := by decide +kernel
-
 private theorem prime593 : Nat.Prime 593 := by decide +kernel
-
-private theorem prime601 : Nat.Prime 601 := by decide +kernel
-
-private theorem prime617 : Nat.Prime 617 := by decide +kernel
-
-private theorem prime641 : Nat.Prime 641 := by decide +kernel
 
 private theorem prime653 : Nat.Prime 653 := by decide +kernel
 
 private theorem prime659 : Nat.Prime 659 := by decide +kernel
 
-private theorem prime677 : Nat.Prime 677 := by decide +kernel
-
-private theorem prime691 : Nat.Prime 691 := by decide +kernel
-
 private theorem prime719 : Nat.Prime 719 := by decide +kernel
-
-private theorem prime733 : Nat.Prime 733 := by decide +kernel
 
 private theorem prime751 : Nat.Prime 751 := by decide +kernel
 
 private theorem prime761 : Nat.Prime 761 := by decide +kernel
 
-private theorem prime797 : Nat.Prime 797 := by decide +kernel
-
-private theorem prime809 : Nat.Prime 809 := by decide +kernel
-
 private theorem prime821 : Nat.Prime 821 := by decide +kernel
 
 private theorem prime823 : Nat.Prime 823 := by decide +kernel
-
-private theorem prime829 : Nat.Prime 829 := by decide +kernel
-
-private theorem prime863 : Nat.Prime 863 := by decide +kernel
-
-private theorem prime881 : Nat.Prime 881 := by decide +kernel
-
-private theorem prime887 : Nat.Prime 887 := by decide +kernel
-
-private theorem prime911 : Nat.Prime 911 := by decide +kernel
-
-private theorem prime929 : Nat.Prime 929 := by decide +kernel
-
-private theorem prime937 : Nat.Prime 937 := by decide +kernel
 
 private theorem prime977 : Nat.Prime 977 := by decide +kernel
 
@@ -307,7 +231,7 @@ private theorem prime1249 : Nat.Prime 1249 :=
 
 private theorem prime1283 : Nat.Prime 1283 :=
   primeOfLucas 1283 2
-    [⟨2, prime2⟩, ⟨641, prime641⟩]
+    [⟨2, prime2⟩, ⟨641, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1319 : Nat.Prime 1319 :=
@@ -357,12 +281,12 @@ private theorem prime1693 : Nat.Prime 1693 :=
 
 private theorem prime1699 : Nat.Prime 1699 :=
   primeOfLucas 1699 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨283, prime283⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨283, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1733 : Nat.Prime 1733 :=
   primeOfLucas 1733 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨433, prime433⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨433, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1777 : Nat.Prime 1777 :=
@@ -392,7 +316,7 @@ private theorem prime2029 : Nat.Prime 2029 :=
 
 private theorem prime2309 : Nat.Prime 2309 :=
   primeOfLucas 2309 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨577, prime577⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨577, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2333 : Nat.Prime 2333 :=
@@ -402,7 +326,7 @@ private theorem prime2333 : Nat.Prime 2333 :=
 
 private theorem prime2609 : Nat.Prime 2609 :=
   primeOfLucas 2609 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨163, prime163⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨163, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2621 : Nat.Prime 2621 :=
@@ -492,7 +416,7 @@ private theorem prime4549 : Nat.Prime 4549 :=
 
 private theorem prime5179 : Nat.Prime 5179 :=
   primeOfLucas 5179 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨863, prime863⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨863, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime5437 : Nat.Prime 5437 :=
@@ -522,7 +446,7 @@ private theorem prime5653 : Nat.Prime 5653 :=
 
 private theorem prime6113 : Nat.Prime 6113 :=
   primeOfLucas 6113 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨191, prime191⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨191, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime6917 : Nat.Prime 6917 :=
@@ -557,7 +481,7 @@ private theorem prime7877 : Nat.Prime 7877 :=
 
 private theorem prime8293 : Nat.Prime 8293 :=
   primeOfLucas 8293 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨691, prime691⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨691, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime8629 : Nat.Prime 8629 :=
@@ -637,7 +561,7 @@ private theorem prime18503 : Nat.Prime 18503 :=
 
 private theorem prime20143 : Nat.Prime 20143 :=
   primeOfLucas 20143 5
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨373, prime373⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨373, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime21499 : Nat.Prime 21499 :=
@@ -662,12 +586,12 @@ private theorem prime24571 : Nat.Prime 24571 :=
 
 private theorem prime25621 : Nat.Prime 25621 :=
   primeOfLucas 25621 10
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨61, prime61⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨61, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime26237 : Nat.Prime 26237 :=
   primeOfLucas 26237 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨937, prime937⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨937, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime27043 : Nat.Prime 27043 :=
@@ -707,7 +631,7 @@ private theorem prime36137 : Nat.Prime 36137 :=
 
 private theorem prime39019 : Nat.Prime 39019 :=
   primeOfLucas 39019 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨929, prime929⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨929, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime41183 : Nat.Prime 41183 :=
@@ -747,7 +671,7 @@ private theorem prime106747 : Nat.Prime 106747 :=
 
 private theorem prime121291 : Nat.Prime 121291 :=
   primeOfLucas 121291 11
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨13, prime13⟩, ⟨311, prime311⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨13, prime13⟩, ⟨311, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime136277 : Nat.Prime 136277 :=
@@ -797,7 +721,7 @@ private theorem prime198463 : Nat.Prime 198463 :=
 
 private theorem prime203809 : Nat.Prime 203809 :=
   primeOfLucas 203809 13
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨193, prime193⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨193, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime230567 : Nat.Prime 230567 :=
@@ -832,7 +756,7 @@ private theorem prime362953 : Nat.Prime 362953 :=
 
 private theorem prime372121 : Nat.Prime 372121 :=
   primeOfLucas 372121 22
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨443, prime443⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨443, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime385859 : Nat.Prime 385859 :=
@@ -912,7 +836,7 @@ private theorem prime1120549 : Nat.Prime 1120549 :=
 
 private theorem prime1179637 : Nat.Prime 1179637 :=
   primeOfLucas 1179637 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨197, prime197⟩, ⟨499, prime499⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨197, (by decide +kernel)⟩, ⟨499, prime499⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime1263341 : Nat.Prime 1263341 :=
@@ -1002,7 +926,7 @@ private theorem prime6030677 : Nat.Prime 6030677 :=
 
 private theorem prime8223737 : Nat.Prime 8223737 :=
   primeOfLucas 8223737 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨367, prime367⟩, ⟨2801, prime2801⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨367, (by decide +kernel)⟩, ⟨2801, prime2801⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime8275159 : Nat.Prime 8275159 :=
@@ -1022,7 +946,7 @@ private theorem prime10567201 : Nat.Prime 10567201 :=
 
 private theorem prime11699531 : Nat.Prime 11699531 :=
   primeOfLucas 11699531 2
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨887, prime887⟩, ⟨1319, prime1319⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨887, (by decide +kernel)⟩, ⟨1319, prime1319⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime12629213 : Nat.Prime 12629213 :=
@@ -1107,7 +1031,7 @@ private theorem prime101017249 : Nat.Prime 101017249 :=
 
 private theorem prime101145449 : Nat.Prime 101145449 :=
   primeOfLucas 101145449 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨307, prime307⟩, ⟨41183, prime41183⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨307, (by decide +kernel)⟩, ⟨41183, prime41183⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime114981067 : Nat.Prime 114981067 :=
@@ -1142,7 +1066,7 @@ private theorem prime214551709 : Nat.Prime 214551709 :=
 
 private theorem prime222953803 : Nat.Prime 222953803 :=
   primeOfLucas 222953803 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨59, prime59⟩, ⟨571, prime571⟩, ⟨1103, prime1103⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨59, prime59⟩, ⟨571, (by decide +kernel)⟩, ⟨1103, prime1103⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime286709629 : Nat.Prime 286709629 :=
@@ -1157,7 +1081,7 @@ private theorem prime404068997 : Nat.Prime 404068997 :=
 
 private theorem prime548186629 : Nat.Prime 548186629 :=
   primeOfLucas 548186629 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨11, prime11⟩, ⟨223, prime223⟩, ⟨1693, prime1693⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨11, prime11⟩, ⟨223, (by decide +kernel)⟩, ⟨1693, prime1693⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime570768859 : Nat.Prime 570768859 :=
@@ -1167,7 +1091,7 @@ private theorem prime570768859 : Nat.Prime 570768859 :=
 
 private theorem prime642284603 : Nat.Prime 642284603 :=
   primeOfLucas 642284603 2
-    [⟨2, prime2⟩, ⟨71, prime71⟩, ⟨409, prime409⟩, ⟨11059, prime11059⟩]
+    [⟨2, prime2⟩, ⟨71, prime71⟩, ⟨409, (by decide +kernel)⟩, ⟨11059, prime11059⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime707437673 : Nat.Prime 707437673 :=
@@ -1302,7 +1226,7 @@ private theorem prime360941780957 : Nat.Prime 360941780957 :=
 
 private theorem prime391960891339 : Nat.Prime 391960891339 :=
   primeOfLucas 391960891339 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨43, prime43⟩, ⟨733, prime733⟩, ⟨2072617, prime2072617⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨43, prime43⟩, ⟨733, (by decide +kernel)⟩, ⟨2072617, prime2072617⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime392331884933 : Nat.Prime 392331884933 :=
@@ -1337,7 +1261,7 @@ private theorem prime2321986099021 : Nat.Prime 2321986099021 :=
 
 private theorem prime3768143933833 : Nat.Prime 3768143933833 :=
   primeOfLucas 3768143933833 10
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨83, prime83⟩, ⟨157, prime157⟩, ⟨1283, prime1283⟩, ⟨9391, prime9391⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨83, (by decide +kernel)⟩, ⟨157, prime157⟩, ⟨1283, prime1283⟩, ⟨9391, prime9391⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime11217750033829 : Nat.Prime 11217750033829 :=
@@ -1352,7 +1276,7 @@ private theorem prime16833708379991 : Nat.Prime 16833708379991 :=
 
 private theorem prime22061306071789 : Nat.Prime 22061306071789 :=
   primeOfLucas 22061306071789 7
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨101, prime101⟩, ⟨499, prime499⟩, ⟨36477751, prime36477751⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨101, (by decide +kernel)⟩, ⟨499, prime499⟩, ⟨36477751, prime36477751⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime23219860990211 : Nat.Prime 23219860990211 :=
@@ -1392,7 +1316,7 @@ private theorem prime194207704908149 : Nat.Prime 194207704908149 :=
 
 private theorem prime200468804374073 : Nat.Prime 200468804374073 :=
   primeOfLucas 200468804374073 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨881, prime881⟩, ⟨2187950803, prime2187950803⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨881, (by decide +kernel)⟩, ⟨2187950803, prime2187950803⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime615946323850313 : Nat.Prime 615946323850313 :=
@@ -1452,7 +1376,7 @@ private theorem prime395449343271917107 : Nat.Prime 395449343271917107 :=
 
 private theorem prime591933423144466301 : Nat.Prime 591933423144466301 :=
   primeOfLucas 591933423144466301 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨31, prime31⟩, ⟨109, prime109⟩, ⟨139, prime139⟩, ⟨12602882023, prime12602882023⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨31, prime31⟩, ⟨109, prime109⟩, ⟨139, (by decide +kernel)⟩, ⟨12602882023, prime12602882023⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime611095419792177937 : Nat.Prime 611095419792177937 :=
@@ -1467,7 +1391,7 @@ private theorem prime1624326345912437411 : Nat.Prime 1624326345912437411 :=
 
 private theorem prime1659020904838638433 : Nat.Prime 1659020904838638433 :=
   primeOfLucas 1659020904838638433 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨617, prime617⟩, ⟨10891, prime10891⟩, ⟨724639, prime724639⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨617, (by decide +kernel)⟩, ⟨10891, prime10891⟩, ⟨724639, prime724639⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2113743073320225713 : Nat.Prime 2113743073320225713 :=
@@ -1477,7 +1401,7 @@ private theorem prime2113743073320225713 : Nat.Prime 2113743073320225713 :=
 
 private theorem prime3373984616864040953 : Nat.Prime 3373984616864040953 :=
   primeOfLucas 3373984616864040953 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨23, prime23⟩, ⟨251, prime251⟩, ⟨180799, prime180799⟩, ⟨404068997, prime404068997⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨23, prime23⟩, ⟨251, (by decide +kernel)⟩, ⟨180799, prime180799⟩, ⟨404068997, prime404068997⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime6277087850398146157 : Nat.Prime 6277087850398146157 :=
@@ -1487,7 +1411,7 @@ private theorem prime6277087850398146157 : Nat.Prime 6277087850398146157 :=
 
 private theorem prime12362200271802392887 : Nat.Prime 12362200271802392887 :=
   primeOfLucas 12362200271802392887 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨19, prime19⟩, ⟨911, prime911⟩, ⟨9931, prime9931⟩, ⟨570768859, prime570768859⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨19, prime19⟩, ⟨911, (by decide +kernel)⟩, ⟨9931, prime9931⟩, ⟨570768859, prime570768859⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime15042163575955772647 : Nat.Prime 15042163575955772647 :=
@@ -1572,7 +1496,7 @@ private theorem prime50289699923254872650576271773 : Nat.Prime 50289699923254872
 
 private theorem prime215656329382891550920192462661 : Nat.Prime 215656329382891550920192462661 :=
   primeOfLucas 215656329382891550920192462661 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨797, prime797⟩, ⟨80054765051966899141081, prime80054765051966899141081⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨797, (by decide +kernel)⟩, ⟨80054765051966899141081, prime80054765051966899141081⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime497442758627359008183994483801 : Nat.Prime 497442758627359008183994483801 :=
@@ -1597,7 +1521,7 @@ private theorem prime30874719044533281067873937972473185763 : Nat.Prime 30874719
 
 private theorem prime77133802234387546993180090263183819257 : Nat.Prime 77133802234387546993180090263183819257 :=
   primeOfLucas 77133802234387546993180090263183819257 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨829, prime829⟩, ⟨231271, prime231271⟩, ⟨50289699923254872650576271773, prime50289699923254872650576271773⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨829, (by decide +kernel)⟩, ⟨231271, prime231271⟩, ⟨50289699923254872650576271773, prime50289699923254872650576271773⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime85889205063583263453093703421453745953 : Nat.Prime 85889205063583263453093703421453745953 :=
@@ -1615,14 +1539,15 @@ private theorem prime6928498785519640940142433265609126086259 : Nat.Prime 692849
     [⟨2, prime2⟩, ⟨1777, prime1777⟩, ⟨152641, prime152641⟩, ⟨214551709, prime214551709⟩, ⟨5306556377, prime5306556377⟩, ⟨11217750033829, prime11217750033829⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
+set_option maxHeartbeats 0 in
 private theorem prime54346923783128822033385022689299652510789697 : Nat.Prime 54346923783128822033385022689299652510789697 :=
   primeOfLucas 54346923783128822033385022689299652510789697 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨151, prime151⟩, ⟨233, prime233⟩, ⟨419, prime419⟩, ⟨439, prime439⟩, ⟨152699341, prime152699341⟩, ⟨286434392889194071146181, prime286434392889194071146181⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨151, prime151⟩, ⟨233, prime233⟩, ⟨419, (by decide +kernel)⟩, ⟨439, (by decide +kernel)⟩, ⟨152699341, prime152699341⟩, ⟨286434392889194071146181, prime286434392889194071146181⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime2854495385411919762116496381035264358442074113 : Nat.Prime 2854495385411919762116496381035264358442074113 :=
   primeOfLucas 2854495385411919762116496381035264358442074113 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨31, prime31⟩, ⟨151, prime151⟩, ⟨601, prime601⟩, ⟨1801, prime1801⟩, ⟨100801, prime100801⟩, ⟨10567201, prime10567201⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨31, prime31⟩, ⟨151, prime151⟩, ⟨601, (by decide +kernel)⟩, ⟨1801, prime1801⟩, ⟨100801, prime100801⟩, ⟨10567201, prime10567201⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime82603632330422656489804747146588072976635680269 : Nat.Prime 82603632330422656489804747146588072976635680269 :=
@@ -1647,7 +1572,7 @@ private theorem prime403875924830102666591657532936430302473103394672309 : Nat.P
 
 private theorem prime3439738850795765771516570480852546399856871128095479423 : Nat.Prime 3439738850795765771516570480852546399856871128095479423 :=
   primeOfLucas 3439738850795765771516570480852546399856871128095479423 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨229, prime229⟩, ⟨10883, prime10883⟩, ⟨1263341, prime1263341⟩, ⟨6277087850398146157, prime6277087850398146157⟩, ⟨9669189180536942834881, prime9669189180536942834881⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨229, (by decide +kernel)⟩, ⟨10883, prime10883⟩, ⟨1263341, prime1263341⟩, ⟨6277087850398146157, prime6277087850398146157⟩, ⟨9669189180536942834881, prime9669189180536942834881⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime9424378100280679642492512595407253389178938079908232331 : Nat.Prime 9424378100280679642492512595407253389178938079908232331 :=
@@ -1667,7 +1592,7 @@ private theorem prime30596612236544308427322309222404949749049503560540911338049
 
 private theorem prime13069986864076131112511481053390016640271992301459565850340749 : Nat.Prime 13069986864076131112511481053390016640271992301459565850340749 :=
   primeOfLucas 13069986864076131112511481053390016640271992301459565850340749 18
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨107, prime107⟩, ⟨157, prime157⟩, ⟨809, prime809⟩, ⟨21499, prime21499⟩, ⟨174571, prime174571⟩, ⟨2071160279, prime2071160279⟩, ⟨793075498893923446306659551766893, prime793075498893923446306659551766893⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨107, prime107⟩, ⟨157, prime157⟩, ⟨809, (by decide +kernel)⟩, ⟨21499, prime21499⟩, ⟨174571, prime174571⟩, ⟨2071160279, prime2071160279⟩, ⟨793075498893923446306659551766893, prime793075498893923446306659551766893⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem prime23299139900642135368682920483464340090358513723577291781278961 : Nat.Prime 23299139900642135368682920483464340090358513723577291781278961 :=
@@ -1724,7 +1649,7 @@ theorem exclude998 {p q n : ℕ}
     hp hq hpd hqd hpbig hpq hg hmod
 
 private def factors1014 : List PrimeFactor :=
-  [⟨5, prime5⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨53, prime53⟩, ⟨157, prime157⟩, ⟨313, prime313⟩, ⟨677, prime677⟩, ⟨1249, prime1249⟩, ⟨1613, prime1613⟩, ⟨2029, prime2029⟩, ⟨3121, prime3121⟩, ⟨21841, prime21841⟩, ⟨5270773, prime5270773⟩, ⟨40318669, prime40318669⟩, ⟨180201997, prime180201997⟩, ⟨1259036730797, prime1259036730797⟩, ⟨615946323850313, prime615946323850313⟩, ⟨1659020904838638433, prime1659020904838638433⟩, ⟨408946876729703992293841657, prime408946876729703992293841657⟩, ⟨215656329382891550920192462661, prime215656329382891550920192462661⟩, ⟨795557710108345785144834946059455614837, prime795557710108345785144834946059455614837⟩, ⟨403875924830102666591657532936430302473103394672309, prime403875924830102666591657532936430302473103394672309⟩, ⟨23299139900642135368682920483464340090358513723577291781278961, prime23299139900642135368682920483464340090358513723577291781278961⟩]
+  [⟨5, prime5⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨53, prime53⟩, ⟨157, prime157⟩, ⟨313, prime313⟩, ⟨677, (by decide +kernel)⟩, ⟨1249, prime1249⟩, ⟨1613, prime1613⟩, ⟨2029, prime2029⟩, ⟨3121, prime3121⟩, ⟨21841, prime21841⟩, ⟨5270773, prime5270773⟩, ⟨40318669, prime40318669⟩, ⟨180201997, prime180201997⟩, ⟨1259036730797, prime1259036730797⟩, ⟨615946323850313, prime615946323850313⟩, ⟨1659020904838638433, prime1659020904838638433⟩, ⟨408946876729703992293841657, prime408946876729703992293841657⟩, ⟨215656329382891550920192462661, prime215656329382891550920192462661⟩, ⟨795557710108345785144834946059455614837, prime795557710108345785144834946059455614837⟩, ⟨403875924830102666591657532936430302473103394672309, prime403875924830102666591657532936430302473103394672309⟩, ⟨23299139900642135368682920483464340090358513723577291781278961, prime23299139900642135368682920483464340090358513723577291781278961⟩]
 
 theorem exclude1014 {p q n : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hpd : p ∣ 2 ^ 1014 + 1) (hqd : q ∣ 2 ^ 1014 + 1)
@@ -2075,43 +2000,7 @@ private theorem prime5 : Nat.Prime 5 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime7 : Nat.Prime 7 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime11 : Nat.Prime 11 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime13 : Nat.Prime 13 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime23 : Nat.Prime 23 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime29 : Nat.Prime 29 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime67 : Nat.Prime 67 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime89 : Nat.Prime 89 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime151 : Nat.Prime 151 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime271 : Nat.Prime 271 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime401 : Nat.Prime 401 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -2125,7 +2014,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1277 : Nat.Prime 1277 :=
   primeOfLucas 1277 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨11, prime11⟩, ⟨29, prime29⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨11, (by decide +kernel)⟩, ⟨29, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2139,14 +2028,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2711 : Nat.Prime 2711 :=
   primeOfLucas 2711 7
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨271, prime271⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨271, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime4813 : Nat.Prime 4813 :=
   primeOfLucas 4813 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨401, prime401⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨401, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2167,21 +2056,21 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime64793 : Nat.Prime 64793 :=
   primeOfLucas 64793 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨89, prime89⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, (by decide +kernel)⟩, ⟨13, prime13⟩, ⟨89, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime161873 : Nat.Prime 161873 :=
   primeOfLucas 161873 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨67, prime67⟩, ⟨151, prime151⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨67, (by decide +kernel)⟩, ⟨151, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime239017 : Nat.Prime 239017 :=
   primeOfLucas 239017 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨23, prime23⟩, ⟨433, prime433⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨23, (by decide +kernel)⟩, ⟨433, prime433⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2724,10 +2613,6 @@ private theorem prime29 : Nat.Prime 29 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime31 : Nat.Prime 31 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime37 : Nat.Prime 37 := by decide +kernel
 
 set_option maxRecDepth 18000 in
@@ -2740,27 +2625,7 @@ private theorem prime47 : Nat.Prime 47 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime59 : Nat.Prime 59 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime67 : Nat.Prime 67 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime79 : Nat.Prime 79 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime89 : Nat.Prime 89 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime101 : Nat.Prime 101 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime103 : Nat.Prime 103 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -2772,63 +2637,11 @@ private theorem prime157 : Nat.Prime 157 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime173 : Nat.Prime 173 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime181 : Nat.Prime 181 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime197 : Nat.Prime 197 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime251 : Nat.Prime 251 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime271 : Nat.Prime 271 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime331 : Nat.Prime 331 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime373 : Nat.Prime 373 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime389 : Nat.Prime 389 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime439 : Nat.Prime 439 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime443 : Nat.Prime 443 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime587 : Nat.Prime 587 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime617 : Nat.Prime 617 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime653 : Nat.Prime 653 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime757 : Nat.Prime 757 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime941 : Nat.Prime 941 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -2841,7 +2654,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1307 : Nat.Prime 1307 :=
   primeOfLucas 1307 2
-    [⟨2, prime2⟩, ⟨653, prime653⟩]
+    [⟨2, prime2⟩, ⟨653, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2855,7 +2668,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1987 : Nat.Prime 1987 :=
   primeOfLucas 1987 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨331, prime331⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨331, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2890,28 +2703,28 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3259 : Nat.Prime 3259 :=
   primeOfLucas 3259 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨181, prime181⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨181, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime4937 : Nat.Prime 4937 :=
   primeOfLucas 4937 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨617, prime617⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨617, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime5021 : Nat.Prime 5021 :=
   primeOfLucas 5021 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨251, prime251⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨251, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime5647 : Nat.Prime 5647 :=
   primeOfLucas 5647 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨941, prime941⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨941, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2946,7 +2759,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime24809 : Nat.Prime 24809 :=
   primeOfLucas 24809 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨443, prime443⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨443, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -2974,7 +2787,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime92383 : Nat.Prime 92383 :=
   primeOfLucas 92383 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨89, prime89⟩, ⟨173, prime173⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨89, prime89⟩, ⟨173, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3009,7 +2822,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime279131 : Nat.Prime 279131 :=
   primeOfLucas 279131 6
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨103, prime103⟩, ⟨271, prime271⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨103, (by decide +kernel)⟩, ⟨271, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3030,7 +2843,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3700843 : Nat.Prime 3700843 :=
   primeOfLucas 3700843 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨31, prime31⟩, ⟨101, prime101⟩, ⟨197, prime197⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨31, (by decide +kernel)⟩, ⟨101, (by decide +kernel)⟩, ⟨197, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3058,21 +2871,21 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1359454451 : Nat.Prime 1359454451 :=
   primeOfLucas 1359454451 2
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨373, prime373⟩, ⟨72893, prime72893⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨373, (by decide +kernel)⟩, ⟨72893, prime72893⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3596696359 : Nat.Prime 3596696359 :=
   primeOfLucas 3596696359 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨17, prime17⟩, ⟨79, prime79⟩, ⟨157, prime157⟩, ⟨2843, prime2843⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨17, prime17⟩, ⟨79, (by decide +kernel)⟩, ⟨157, prime157⟩, ⟨2843, prime2843⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime8388938279 : Nat.Prime 8388938279 :=
   primeOfLucas 8388938279 7
-    [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨67, prime67⟩, ⟨182519, prime182519⟩]
+    [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨67, (by decide +kernel)⟩, ⟨182519, prime182519⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3135,7 +2948,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime184819450638039675781 : Nat.Prime 184819450638039675781 :=
   primeOfLucas 184819450638039675781 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨29, prime29⟩, ⟨59, prime59⟩, ⟨127, prime127⟩, ⟨2025091515497, prime2025091515497⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨29, prime29⟩, ⟨59, (by decide +kernel)⟩, ⟨127, prime127⟩, ⟨2025091515497, prime2025091515497⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3149,14 +2962,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3629778570814574724017301853 : Nat.Prime 3629778570814574724017301853 :=
   primeOfLucas 3629778570814574724017301853 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨439, prime439⟩, ⟨587, prime587⟩, ⟨112403, prime112403⟩, ⟨949348518725809, prime949348518725809⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨439, prime439⟩, ⟨587, (by decide +kernel)⟩, ⟨112403, prime112403⟩, ⟨949348518725809, prime949348518725809⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime667939420704366317264748218998817585191 : Nat.Prime 667939420704366317264748218998817585191 :=
   primeOfLucas 667939420704366317264748218998817585191 6
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨389, prime389⟩, ⟨24809, prime24809⟩, ⟨94111, prime94111⟩, ⟨480391601, prime480391601⟩, ⟨51029482788016543, prime51029482788016543⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨389, (by decide +kernel)⟩, ⟨24809, prime24809⟩, ⟨94111, prime94111⟩, ⟨480391601, prime480391601⟩, ⟨51029482788016543, prime51029482788016543⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3602,31 +3415,11 @@ private theorem prime29 : Nat.Prime 29 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime31 : Nat.Prime 31 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime37 : Nat.Prime 37 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime41 : Nat.Prime 41 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime43 : Nat.Prime 43 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime47 : Nat.Prime 47 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime53 : Nat.Prime 53 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime59 : Nat.Prime 59 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -3635,10 +3428,6 @@ private theorem prime61 : Nat.Prime 61 := by decide +kernel
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime67 : Nat.Prime 67 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime73 : Nat.Prime 73 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -3654,10 +3443,6 @@ private theorem prime97 : Nat.Prime 97 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime101 : Nat.Prime 101 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime103 : Nat.Prime 103 := by decide +kernel
 
 set_option maxRecDepth 18000 in
@@ -3666,23 +3451,7 @@ private theorem prime107 : Nat.Prime 107 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime109 : Nat.Prime 109 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime127 : Nat.Prime 127 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime131 : Nat.Prime 131 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime137 : Nat.Prime 137 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime149 : Nat.Prime 149 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -3690,39 +3459,7 @@ private theorem prime151 : Nat.Prime 151 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime199 : Nat.Prime 199 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime239 : Nat.Prime 239 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime271 : Nat.Prime 271 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime293 : Nat.Prime 293 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime307 : Nat.Prime 307 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime337 : Nat.Prime 337 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime373 : Nat.Prime 373 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime409 : Nat.Prime 409 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime449 : Nat.Prime 449 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -3731,30 +3468,6 @@ private theorem prime457 : Nat.Prime 457 := by decide +kernel
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime463 : Nat.Prime 463 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime569 : Nat.Prime 569 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime577 : Nat.Prime 577 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime607 : Nat.Prime 607 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime743 : Nat.Prime 743 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime877 : Nat.Prime 877 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime883 : Nat.Prime 883 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -3767,7 +3480,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1091 : Nat.Prime 1091 :=
   primeOfLucas 1091 2
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨109, prime109⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨109, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3781,14 +3494,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1229 : Nat.Prime 1229 :=
   primeOfLucas 1229 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨307, prime307⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨307, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1231 : Nat.Prime 1231 :=
   primeOfLucas 1231 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨41, prime41⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨41, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3809,7 +3522,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1789 : Nat.Prime 1789 :=
   primeOfLucas 1789 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨149, prime149⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨149, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3851,7 +3564,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3067 : Nat.Prime 3067 :=
   primeOfLucas 3067 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨73, prime73⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨73, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3879,21 +3592,21 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3643 : Nat.Prime 3643 :=
   primeOfLucas 3643 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨607, prime607⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨607, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime5657 : Nat.Prime 5657 :=
   primeOfLucas 5657 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨101, prime101⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨101, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime6067 : Nat.Prime 6067 :=
   primeOfLucas 6067 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨337, prime337⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨337, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3907,7 +3620,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime7673 : Nat.Prime 7673 :=
   primeOfLucas 7673 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨137, prime137⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨137, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3928,7 +3641,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime11093 : Nat.Prime 11093 :=
   primeOfLucas 11093 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨47, prime47⟩, ⟨59, prime59⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨47, (by decide +kernel)⟩, ⟨59, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3942,14 +3655,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime43853 : Nat.Prime 43853 :=
   primeOfLucas 43853 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨19, prime19⟩, ⟨577, prime577⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨19, prime19⟩, ⟨577, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime65287 : Nat.Prime 65287 :=
   primeOfLucas 65287 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨31, prime31⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨31, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3963,7 +3676,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime75109 : Nat.Prime 75109 :=
   primeOfLucas 75109 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨569, prime569⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨569, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -3984,7 +3697,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime111653 : Nat.Prime 111653 :=
   primeOfLucas 111653 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨103, prime103⟩, ⟨271, prime271⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨103, prime103⟩, ⟨271, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4068,14 +3781,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime7931137 : Nat.Prime 7931137 :=
   primeOfLucas 7931137 13
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨23, prime23⟩, ⟨449, prime449⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨23, prime23⟩, ⟨449, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime8627447 : Nat.Prime 8627447 :=
   primeOfLucas 8627447 5
-    [⟨2, prime2⟩, ⟨53, prime53⟩, ⟨199, prime199⟩, ⟨409, prime409⟩]
+    [⟨2, prime2⟩, ⟨53, prime53⟩, ⟨199, (by decide +kernel)⟩, ⟨409, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4089,7 +3802,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime23563237 : Nat.Prime 23563237 :=
   primeOfLucas 23563237 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨877, prime877⟩, ⟨2239, prime2239⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨877, (by decide +kernel)⟩, ⟨2239, prime2239⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4103,7 +3816,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime46475941 : Nat.Prime 46475941 :=
   primeOfLucas 46475941 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨239, prime239⟩, ⟨463, prime463⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨239, (by decide +kernel)⟩, ⟨463, prime463⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4117,7 +3830,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime57461741 : Nat.Prime 57461741 :=
   primeOfLucas 57461741 11
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨37, prime37⟩, ⟨11093, prime11093⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨37, (by decide +kernel)⟩, ⟨11093, prime11093⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4180,14 +3893,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime536573574587 : Nat.Prime 536573574587 :=
   primeOfLucas 536573574587 2
-    [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨743, prime743⟩, ⟨7369099, prime7369099⟩]
+    [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨743, (by decide +kernel)⟩, ⟨7369099, prime7369099⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime549110904253 : Nat.Prime 549110904253 :=
   primeOfLucas 549110904253 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨19, prime19⟩, ⟨131, prime131⟩, ⟨18384589, prime18384589⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨19, prime19⟩, ⟨131, (by decide +kernel)⟩, ⟨18384589, prime18384589⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4271,7 +3984,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime165647507579206439029113385183729 : Nat.Prime 165647507579206439029113385183729 :=
   primeOfLucas 165647507579206439029113385183729 26
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨293, prime293⟩, ⟨6661231, prime6661231⟩, ⟨1768159966788716818367, prime1768159966788716818367⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨293, (by decide +kernel)⟩, ⟨6661231, prime6661231⟩, ⟨1768159966788716818367, prime1768159966788716818367⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4285,7 +3998,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3844815826238691055385197298596714515071097181 : Nat.Prime 3844815826238691055385197298596714515071097181 :=
   primeOfLucas 3844815826238691055385197298596714515071097181 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨463, prime463⟩, ⟨883, prime883⟩, ⟨362863, prime362863⟩, ⟨23563237, prime23563237⟩, ⟨421345840459, prime421345840459⟩, ⟨14502570731911, prime14502570731911⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨463, prime463⟩, ⟨883, (by decide +kernel)⟩, ⟨362863, prime362863⟩, ⟨23563237, prime23563237⟩, ⟨421345840459, prime421345840459⟩, ⟨14502570731911, prime14502570731911⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -4962,10 +4675,6 @@ private theorem prime29 : Nat.Prime 29 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime31 : Nat.Prime 31 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime37 : Nat.Prime 37 := by decide +kernel
 
 set_option maxRecDepth 18000 in
@@ -4974,31 +4683,7 @@ private theorem prime41 : Nat.Prime 41 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime43 : Nat.Prime 43 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime47 : Nat.Prime 47 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime67 : Nat.Prime 67 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime71 : Nat.Prime 71 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime79 : Nat.Prime 79 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime89 : Nat.Prime 89 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime113 : Nat.Prime 113 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -5007,78 +4692,6 @@ private theorem prime137 : Nat.Prime 137 := by decide +kernel
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime151 : Nat.Prime 151 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime173 : Nat.Prime 173 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime193 : Nat.Prime 193 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime197 : Nat.Prime 197 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime227 : Nat.Prime 227 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime229 : Nat.Prime 229 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime239 : Nat.Prime 239 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime241 : Nat.Prime 241 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime269 : Nat.Prime 269 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime271 : Nat.Prime 271 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime277 : Nat.Prime 277 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime331 : Nat.Prime 331 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime349 : Nat.Prime 349 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime353 : Nat.Prime 353 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime409 : Nat.Prime 409 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime431 : Nat.Prime 431 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime461 : Nat.Prime 461 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime631 : Nat.Prime 631 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime683 : Nat.Prime 683 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -5105,7 +4718,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2371 : Nat.Prime 2371 :=
   primeOfLucas 2371 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨79, prime79⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨79, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5126,14 +4739,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2749 : Nat.Prime 2749 :=
   primeOfLucas 2749 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨229, prime229⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨229, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2767 : Nat.Prime 2767 :=
   primeOfLucas 2767 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨461, prime461⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨461, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5147,7 +4760,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3253 : Nat.Prime 3253 :=
   primeOfLucas 3253 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨271, prime271⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨271, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5161,14 +4774,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime4091 : Nat.Prime 4091 :=
   primeOfLucas 4091 2
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨409, prime409⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨409, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime5303 : Nat.Prime 5303 :=
   primeOfLucas 5303 5
-    [⟨2, prime2⟩, ⟨11, prime11⟩, ⟨241, prime241⟩]
+    [⟨2, prime2⟩, ⟨11, prime11⟩, ⟨241, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5217,14 +4830,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime20771 : Nat.Prime 20771 :=
   primeOfLucas 20771 2
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨31, prime31⟩, ⟨67, prime67⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨31, (by decide +kernel)⟩, ⟨67, prime67⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime83761 : Nat.Prime 83761 :=
   primeOfLucas 83761 11
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨349, prime349⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨349, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5238,28 +4851,28 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime237011 : Nat.Prime 237011 :=
   primeOfLucas 237011 2
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨137, prime137⟩, ⟨173, prime173⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨137, prime137⟩, ⟨173, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime305783 : Nat.Prime 305783 :=
   primeOfLucas 305783 5
-    [⟨2, prime2⟩, ⟨47, prime47⟩, ⟨3253, prime3253⟩]
+    [⟨2, prime2⟩, ⟨47, (by decide +kernel)⟩, ⟨3253, prime3253⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime353453 : Nat.Prime 353453 :=
   primeOfLucas 353453 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨11, prime11⟩, ⟨29, prime29⟩, ⟨277, prime277⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨11, prime11⟩, ⟨29, prime29⟩, ⟨277, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime444793 : Nat.Prime 444793 :=
   primeOfLucas 444793 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨43, prime43⟩, ⟨431, prime431⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨43, (by decide +kernel)⟩, ⟨431, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5280,7 +4893,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2870683 : Nat.Prime 2870683 :=
   primeOfLucas 2870683 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨37, prime37⟩, ⟨67, prime67⟩, ⟨193, prime193⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨37, prime37⟩, ⟨67, prime67⟩, ⟨193, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5294,7 +4907,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime15152453 : Nat.Prime 15152453 :=
   primeOfLucas 15152453 11
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨41, prime41⟩, ⟨67, prime67⟩, ⟨197, prime197⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨41, prime41⟩, ⟨67, prime67⟩, ⟨197, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5308,7 +4921,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime24109901 : Nat.Prime 24109901 :=
   primeOfLucas 24109901 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨353, prime353⟩, ⟨683, prime683⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨353, (by decide +kernel)⟩, ⟨683, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5322,7 +4935,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime78639007 : Nat.Prime 78639007 :=
   primeOfLucas 78639007 5
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨631, prime631⟩, ⟨20771, prime20771⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨631, (by decide +kernel)⟩, ⟨20771, prime20771⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5378,14 +4991,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime149123563093 : Nat.Prime 149123563093 :=
   primeOfLucas 149123563093 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨227, prime227⟩, ⟨2606873, prime2606873⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨227, (by decide +kernel)⟩, ⟨2606873, prime2606873⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime206430494819 : Nat.Prime 206430494819 :=
   primeOfLucas 206430494819 2
-    [⟨2, prime2⟩, ⟨71, prime71⟩, ⟨89, prime89⟩, ⟨2731, prime2731⟩, ⟨5981, prime5981⟩]
+    [⟨2, prime2⟩, ⟨71, (by decide +kernel)⟩, ⟨89, (by decide +kernel)⟩, ⟨2731, prime2731⟩, ⟨5981, prime5981⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5420,7 +5033,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime297829119706021674037 : Nat.Prime 297829119706021674037 :=
   primeOfLucas 297829119706021674037 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨23, prime23⟩, ⟨67, prime67⟩, ⟨137, prime137⟩, ⟨239, prime239⟩, ⟨2767, prime2767⟩, ⟨8465183, prime8465183⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨23, prime23⟩, ⟨67, prime67⟩, ⟨137, prime137⟩, ⟨239, (by decide +kernel)⟩, ⟨2767, prime2767⟩, ⟨8465183, prime8465183⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -5448,13 +5061,13 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime71480402861675621827588464800435686040398437348131862678029 : Nat.Prime 71480402861675621827588464800435686040398437348131862678029 :=
   primeOfLucas 71480402861675621827588464800435686040398437348131862678029 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨67, prime67⟩, ⟨67, prime67⟩, ⟨331, prime331⟩, ⟨2749, prime2749⟩, ⟨624995112502598857880537626458594386886925770211, prime624995112502598857880537626458594386886925770211⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨67, prime67⟩, ⟨67, prime67⟩, ⟨331, (by decide +kernel)⟩, ⟨2749, prime2749⟩, ⟨624995112502598857880537626458594386886925770211, prime624995112502598857880537626458594386886925770211⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private def known938 : List PrimeFactor :=
-  [⟨5, prime5⟩, ⟨29, prime29⟩, ⟨113, prime113⟩, ⟨269, prime269⟩,
+  [⟨5, prime5⟩, ⟨29, prime29⟩, ⟨113, (by decide +kernel)⟩, ⟨269, (by decide +kernel)⟩,
    ⟨1877, prime1877⟩, ⟨15152453, prime15152453⟩, ⟨42875177, prime42875177⟩, ⟨2559066073, prime2559066073⟩,
    ⟨8158354429, prime8158354429⟩, ⟨9739278030221, prime9739278030221⟩, ⟨297829119706021674037, prime297829119706021674037⟩, ⟨2050706655742110008392345075817, prime2050706655742110008392345075817⟩,
    ⟨71480402861675621827588464800435686040398437348131862678029, prime71480402861675621827588464800435686040398437348131862678029⟩]
@@ -6002,10 +5615,6 @@ private theorem prime13 : Nat.Prime 13 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime17 : Nat.Prime 17 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime19 : Nat.Prime 19 := by decide +kernel
 
 set_option maxRecDepth 18000 in
@@ -6026,15 +5635,7 @@ private theorem prime37 : Nat.Prime 37 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime41 : Nat.Prime 41 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime43 : Nat.Prime 43 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime47 : Nat.Prime 47 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -6046,23 +5647,7 @@ private theorem prime59 : Nat.Prime 59 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime61 : Nat.Prime 61 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime67 : Nat.Prime 67 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime73 : Nat.Prime 73 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime83 : Nat.Prime 83 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime89 : Nat.Prime 89 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -6082,71 +5667,7 @@ private theorem prime139 : Nat.Prime 139 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime149 : Nat.Prime 149 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime151 : Nat.Prime 151 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime157 : Nat.Prime 157 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime181 : Nat.Prime 181 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime227 : Nat.Prime 227 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime257 : Nat.Prime 257 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime331 : Nat.Prime 331 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime367 : Nat.Prime 367 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime419 : Nat.Prime 419 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime449 : Nat.Prime 449 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime487 : Nat.Prime 487 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime523 : Nat.Prime 523 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime563 : Nat.Prime 563 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime571 : Nat.Prime 571 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime593 : Nat.Prime 593 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime661 : Nat.Prime 661 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime719 : Nat.Prime 719 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -6191,7 +5712,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime4217 : Nat.Prime 4217 :=
   primeOfLucas 4217 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨17, prime17⟩, ⟨31, prime31⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨17, (by decide +kernel)⟩, ⟨31, prime31⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6233,14 +5754,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime11689 : Nat.Prime 11689 :=
   primeOfLucas 11689 7
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨487, prime487⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨487, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime25633 : Nat.Prime 25633 :=
   primeOfLucas 25633 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨89, prime89⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨89, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6254,14 +5775,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime193013 : Nat.Prime 193013 :=
   primeOfLucas 193013 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨73, prime73⟩, ⟨661, prime661⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨73, prime73⟩, ⟨661, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime408631 : Nat.Prime 408631 :=
   primeOfLucas 408631 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨53, prime53⟩, ⟨257, prime257⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨53, prime53⟩, ⟨257, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6289,42 +5810,42 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime959183 : Nat.Prime 959183 :=
   primeOfLucas 959183 7
-    [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨131, prime131⟩, ⟨523, prime523⟩]
+    [⟨2, prime2⟩, ⟨7, prime7⟩, ⟨131, prime131⟩, ⟨523, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1137167 : Nat.Prime 1137167 :=
   primeOfLucas 1137167 5
-    [⟨2, prime2⟩, ⟨23, prime23⟩, ⟨59, prime59⟩, ⟨419, prime419⟩]
+    [⟨2, prime2⟩, ⟨23, prime23⟩, ⟨59, prime59⟩, ⟨419, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2582009 : Nat.Prime 2582009 :=
   primeOfLucas 2582009 7
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨11, prime11⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨61, prime61⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨11, prime11⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨61, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime3024649 : Nat.Prime 3024649 :=
   primeOfLucas 3024649 14
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨19, prime19⟩, ⟨67, prime67⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨19, prime19⟩, ⟨67, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime4425181 : Nat.Prime 4425181 :=
   primeOfLucas 4425181 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨131, prime131⟩, ⟨563, prime563⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨131, prime131⟩, ⟨563, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime9962779 : Nat.Prime 9962779 :=
   primeOfLucas 9962779 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨47, prime47⟩, ⟨103, prime103⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨47, (by decide +kernel)⟩, ⟨103, prime103⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6338,14 +5859,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime114389497 : Nat.Prime 114389497 :=
   primeOfLucas 114389497 11
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨367, prime367⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨367, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime184481113 : Nat.Prime 184481113 :=
   primeOfLucas 184481113 15
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨37, prime37⟩, ⟨83, prime83⟩, ⟨2503, prime2503⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨37, prime37⟩, ⟨83, (by decide +kernel)⟩, ⟨2503, prime2503⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6359,14 +5880,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime231351193 : Nat.Prime 231351193 :=
   primeOfLucas 231351193 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨41, prime41⟩, ⟨109, prime109⟩, ⟨719, prime719⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨41, (by decide +kernel)⟩, ⟨109, prime109⟩, ⟨719, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime231769777 : Nat.Prime 231769777 :=
   primeOfLucas 231769777 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨37, prime37⟩, ⟨103, prime103⟩, ⟨181, prime181⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨37, prime37⟩, ⟨103, prime103⟩, ⟨181, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6394,14 +5915,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime16441275231629 : Nat.Prime 16441275231629 :=
   primeOfLucas 16441275231629 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨59, prime59⟩, ⟨151, prime151⟩, ⟨959183, prime959183⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨59, prime59⟩, ⟨151, (by decide +kernel)⟩, ⟨959183, prime959183⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime20445817002139 : Nat.Prime 20445817002139 :=
   primeOfLucas 20445817002139 7
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨449, prime449⟩, ⟨2243, prime2243⟩, ⟨102533, prime102533⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨11, prime11⟩, ⟨449, (by decide +kernel)⟩, ⟨2243, prime2243⟩, ⟨102533, prime102533⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6443,7 +5964,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1141504562110594365761526141437 : Nat.Prime 1141504562110594365761526141437 :=
   primeOfLucas 1141504562110594365761526141437 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨227, prime227⟩, ⟨1153, prime1153⟩, ⟨1090341383052250560462389, prime1090341383052250560462389⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨227, (by decide +kernel)⟩, ⟨1153, prime1153⟩, ⟨1090341383052250560462389, prime1090341383052250560462389⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -6471,14 +5992,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime690334244203667768780188232261447302669446513889511437469473686404677228258113619758096230361214201159016493949 : Nat.Prime 690334244203667768780188232261447302669446513889511437469473686404677228258113619758096230361214201159016493949 :=
   primeOfLucas 690334244203667768780188232261447302669446513889511437469473686404677228258113619758096230361214201159016493949 10
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨331, prime331⟩, ⟨4425181, prime4425181⟩, ⟨42940343, prime42940343⟩, ⟨55233646789, prime55233646789⟩, ⟨102849704849357, prime102849704849357⟩, ⟨58387494976689811946050543144059712425518768137696747285724137, prime58387494976689811946050543144059712425518768137696747285724137⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨331, (by decide +kernel)⟩, ⟨4425181, prime4425181⟩, ⟨42940343, prime42940343⟩, ⟨55233646789, prime55233646789⟩, ⟨102849704849357, prime102849704849357⟩, ⟨58387494976689811946050543144059712425518768137696747285724137, prime58387494976689811946050543144059712425518768137696747285724137⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private def known962 : List PrimeFactor :=
-  [⟨5, prime5⟩, ⟨53, prime53⟩, ⟨149, prime149⟩, ⟨157, prime157⟩,
-   ⟨593, prime593⟩, ⟨1613, prime1613⟩, ⟨481001, prime481001⟩, ⟨2582009, prime2582009⟩,
+  [⟨5, prime5⟩, ⟨53, prime53⟩, ⟨149, (by decide +kernel)⟩, ⟨157, (by decide +kernel)⟩,
+   ⟨593, (by decide +kernel)⟩, ⟨1613, prime1613⟩, ⟨481001, prime481001⟩, ⟨2582009, prime2582009⟩,
    ⟨114389497, prime114389497⟩, ⟨184481113, prime184481113⟩, ⟨231769777, prime231769777⟩, ⟨16441275231629, prime16441275231629⟩,
    ⟨258190389365279446113985999067417377, prime258190389365279446113985999067417377⟩, ⟨690334244203667768780188232261447302669446513889511437469473686404677228258113619758096230361214201159016493949, prime690334244203667768780188232261447302669446513889511437469473686404677228258113619758096230361214201159016493949⟩]
 
@@ -6960,10 +6481,6 @@ private theorem prime17 : Nat.Prime 17 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime19 : Nat.Prime 19 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime23 : Nat.Prime 23 := by decide +kernel
 
 set_option maxRecDepth 18000 in
@@ -6984,23 +6501,7 @@ private theorem prime41 : Nat.Prime 41 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime43 : Nat.Prime 43 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime47 : Nat.Prime 47 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime53 : Nat.Prime 53 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime59 : Nat.Prime 59 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime61 : Nat.Prime 61 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -7008,27 +6509,7 @@ private theorem prime67 : Nat.Prime 67 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime73 : Nat.Prime 73 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime83 : Nat.Prime 83 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime97 : Nat.Prime 97 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime101 : Nat.Prime 101 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime103 : Nat.Prime 103 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime107 : Nat.Prime 107 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -7036,59 +6517,7 @@ private theorem prime109 : Nat.Prime 109 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime151 : Nat.Prime 151 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime181 : Nat.Prime 181 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime197 : Nat.Prime 197 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime199 : Nat.Prime 199 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime233 : Nat.Prime 233 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime283 : Nat.Prime 283 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime311 : Nat.Prime 311 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime353 : Nat.Prime 353 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime457 : Nat.Prime 457 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime487 : Nat.Prime 487 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime641 : Nat.Prime 641 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime661 : Nat.Prime 661 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime839 : Nat.Prime 839 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime857 : Nat.Prime 857 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -7157,7 +6586,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime6793 : Nat.Prime 6793 :=
   primeOfLucas 6793 10
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨283, prime283⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨283, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7171,7 +6600,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime8389 : Nat.Prime 8389 :=
   primeOfLucas 8389 6
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨233, prime233⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨233, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7192,7 +6621,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime11197 : Nat.Prime 11197 :=
   primeOfLucas 11197 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨311, prime311⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨311, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7255,7 +6684,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime55511 : Nat.Prime 55511 :=
   primeOfLucas 55511 11
-    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨61, prime61⟩]
+    [⟨2, prime2⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨13, prime13⟩, ⟨61, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7283,7 +6712,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime149491 : Nat.Prime 149491 :=
   primeOfLucas 149491 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨11, prime11⟩, ⟨151, prime151⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨11, prime11⟩, ⟨151, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7297,28 +6726,28 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime590923 : Nat.Prime 590923 :=
   primeOfLucas 590923 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨31, prime31⟩, ⟨353, prime353⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨31, prime31⟩, ⟨353, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime703903 : Nat.Prime 703903 :=
   primeOfLucas 703903 5
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨17, prime17⟩, ⟨67, prime67⟩, ⟨103, prime103⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨17, prime17⟩, ⟨67, prime67⟩, ⟨103, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime735043 : Nat.Prime 735043 :=
   primeOfLucas 735043 7
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨11, prime11⟩, ⟨37, prime37⟩, ⟨43, prime43⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨11, prime11⟩, ⟨37, prime37⟩, ⟨43, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime890237 : Nat.Prime 890237 :=
   primeOfLucas 890237 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨457, prime457⟩, ⟨487, prime487⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨457, (by decide +kernel)⟩, ⟨487, prime487⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7332,14 +6761,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime20389207 : Nat.Prime 20389207 :=
   primeOfLucas 20389207 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨53, prime53⟩, ⟨97, prime97⟩, ⟨661, prime661⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨53, prime53⟩, ⟨97, (by decide +kernel)⟩, ⟨661, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime29293597 : Nat.Prime 29293597 :=
   primeOfLucas 29293597 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨29, prime29⟩, ⟨47, prime47⟩, ⟨199, prime199⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨29, prime29⟩, ⟨47, (by decide +kernel)⟩, ⟨199, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7367,7 +6796,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime5234036659 : Nat.Prime 5234036659 :=
   primeOfLucas 5234036659 10
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨197, prime197⟩, ⟨857, prime857⟩, ⟨5167, prime5167⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨197, (by decide +kernel)⟩, ⟨857, (by decide +kernel)⟩, ⟨5167, prime5167⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7388,7 +6817,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime366610091359 : Nat.Prime 366610091359 :=
   primeOfLucas 366610091359 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨59, prime59⟩, ⟨73, prime73⟩, ⟨181, prime181⟩, ⟨11197, prime11197⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨59, (by decide +kernel)⟩, ⟨73, (by decide +kernel)⟩, ⟨181, (by decide +kernel)⟩, ⟨11197, prime11197⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7402,7 +6831,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1352846785083187 : Nat.Prime 1352846785083187 :=
   primeOfLucas 1352846785083187 5
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨101, prime101⟩, ⟨641, prime641⟩, ⟨3482715191, prime3482715191⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨101, (by decide +kernel)⟩, ⟨641, (by decide +kernel)⟩, ⟨3482715191, prime3482715191⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7430,7 +6859,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1170977863441656056113 : Nat.Prime 1170977863441656056113 :=
   primeOfLucas 1170977863441656056113 5
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨107, prime107⟩, ⟨21871, prime21871⟩, ⟨3474831699359, prime3474831699359⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨107, (by decide +kernel)⟩, ⟨21871, prime21871⟩, ⟨3474831699359, prime3474831699359⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7444,7 +6873,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime765127390408075650743952748313 : Nat.Prime 765127390408075650743952748313 :=
   primeOfLucas 765127390408075650743952748313 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨19, prime19⟩, ⟨31, prime31⟩, ⟨487, prime487⟩, ⟨127241, prime127241⟩, ⟨2620429215089282353, prime2620429215089282353⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨19, (by decide +kernel)⟩, ⟨31, prime31⟩, ⟨487, prime487⟩, ⟨127241, prime127241⟩, ⟨2620429215089282353, prime2620429215089282353⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7465,7 +6894,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime338185169333173240514923562972860728644080494968033 : Nat.Prime 338185169333173240514923562972860728644080494968033 :=
   primeOfLucas 338185169333173240514923562972860728644080494968033 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨23, prime23⟩, ⟨839, prime839⟩, ⟨149491, prime149491⟩, ⟨109871423, prime109871423⟩, ⟨33343791891038659689049690719331, prime33343791891038659689049690719331⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨23, prime23⟩, ⟨839, (by decide +kernel)⟩, ⟨149491, prime149491⟩, ⟨109871423, prime109871423⟩, ⟨33343791891038659689049690719331, prime33343791891038659689049690719331⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7837,47 +7266,7 @@ private theorem prime23 : Nat.Prime 23 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime31 : Nat.Prime 31 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime41 : Nat.Prime 41 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime61 : Nat.Prime 61 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime67 : Nat.Prime 67 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime73 : Nat.Prime 73 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime83 : Nat.Prime 83 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime109 : Nat.Prime 109 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime131 : Nat.Prime 131 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime163 : Nat.Prime 163 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime193 : Nat.Prime 193 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime223 : Nat.Prime 223 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -7885,21 +7274,9 @@ private theorem prime269 : Nat.Prime 269 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime439 : Nat.Prime 439 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime607 : Nat.Prime 607 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime653 : Nat.Prime 653 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime1049 : Nat.Prime 1049 :=
   primeOfLucas 1049 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨131, prime131⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨131, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7920,7 +7297,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime5987 : Nat.Prime 5987 :=
   primeOfLucas 5987 2
-    [⟨2, prime2⟩, ⟨41, prime41⟩, ⟨73, prime73⟩]
+    [⟨2, prime2⟩, ⟨41, (by decide +kernel)⟩, ⟨73, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7941,7 +7318,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime18439 : Nat.Prime 18439 :=
   primeOfLucas 18439 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨439, prime439⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨7, prime7⟩, ⟨439, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7955,7 +7332,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime48179 : Nat.Prime 48179 :=
   primeOfLucas 48179 6
-    [⟨2, prime2⟩, ⟨13, prime13⟩, ⟨17, prime17⟩, ⟨109, prime109⟩]
+    [⟨2, prime2⟩, ⟨13, prime13⟩, ⟨17, prime17⟩, ⟨109, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -7976,14 +7353,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime162677 : Nat.Prime 162677 :=
   primeOfLucas 162677 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨67, prime67⟩, ⟨607, prime607⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨67, (by decide +kernel)⟩, ⟨607, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime162751 : Nat.Prime 162751 :=
   primeOfLucas 162751 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨31, prime31⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨7, prime7⟩, ⟨31, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8046,14 +7423,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime45821391502379 : Nat.Prime 45821391502379 :=
   primeOfLucas 45821391502379 2
-    [⟨2, prime2⟩, ⟨61, prime61⟩, ⟨269, prime269⟩, ⟨1396227421, prime1396227421⟩]
+    [⟨2, prime2⟩, ⟨61, (by decide +kernel)⟩, ⟨269, prime269⟩, ⟨1396227421, prime1396227421⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime410598520605907 : Nat.Prime 410598520605907 :=
   primeOfLucas 410598520605907 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨83, prime83⟩, ⟨193, prime193⟩, ⟨10531, prime10531⟩, ⟨405659, prime405659⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨83, (by decide +kernel)⟩, ⟨193, (by decide +kernel)⟩, ⟨10531, prime10531⟩, ⟨405659, prime405659⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8067,7 +7444,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime9716134201585679932947173 : Nat.Prime 9716134201585679932947173 :=
   primeOfLucas 9716134201585679932947173 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨163, prime163⟩, ⟨223, prime223⟩, ⟨162751, prime162751⟩, ⟨410598520605907, prime410598520605907⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨163, prime163⟩, ⟨223, (by decide +kernel)⟩, ⟨162751, prime162751⟩, ⟨410598520605907, prime410598520605907⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8080,7 +7457,7 @@ private theorem prime11692013098647223345629483497433542615764159168513 : Nat.Pr
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private def known978 : List PrimeFactor :=
-  [⟨5, prime5⟩, ⟨13, prime13⟩, ⟨653, prime653⟩, ⟨9781, prime9781⟩,
+  [⟨5, prime5⟩, ⟨13, prime13⟩, ⟨653, (by decide +kernel)⟩, ⟨9781, prime9781⟩,
    ⟨23473, prime23473⟩, ⟨7807049, prime7807049⟩, ⟨4826612561, prime4826612561⟩, ⟨168007642969, prime168007642969⟩,
    ⟨1279966048012066420189837, prime1279966048012066420189837⟩, ⟨9716134201585679932947173, prime9716134201585679932947173⟩, ⟨11692013098647223345629483497433542615764159168513, prime11692013098647223345629483497433542615764159168513⟩]
 
@@ -8575,35 +7952,7 @@ private theorem prime23 : Nat.Prime 23 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime29 : Nat.Prime 29 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime31 : Nat.Prime 31 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime37 : Nat.Prime 37 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime41 : Nat.Prime 41 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime43 : Nat.Prime 43 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime59 : Nat.Prime 59 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime61 : Nat.Prime 61 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime67 : Nat.Prime 67 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
@@ -8635,74 +7984,6 @@ private theorem prime131 : Nat.Prime 131 := by decide +kernel
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
-private theorem prime137 : Nat.Prime 137 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime139 : Nat.Prime 139 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime167 : Nat.Prime 167 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime173 : Nat.Prime 173 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime197 : Nat.Prime 197 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime239 : Nat.Prime 239 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime271 : Nat.Prime 271 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime293 : Nat.Prime 293 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime311 : Nat.Prime 311 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime313 : Nat.Prime 313 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime337 : Nat.Prime 337 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime383 : Nat.Prime 383 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime409 : Nat.Prime 409 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime521 : Nat.Prime 521 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime719 : Nat.Prime 719 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime751 : Nat.Prime 751 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
-private theorem prime857 : Nat.Prime 857 := by decide +kernel
-
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 0 in
 private theorem prime953 : Nat.Prime 953 := by decide +kernel
 
 set_option maxRecDepth 18000 in
@@ -8723,28 +8004,28 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1439 : Nat.Prime 1439 :=
   primeOfLucas 1439 7
-    [⟨2, prime2⟩, ⟨719, prime719⟩]
+    [⟨2, prime2⟩, ⟨719, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1627 : Nat.Prime 1627 :=
   primeOfLucas 1627 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨271, prime271⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨271, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1831 : Nat.Prime 1831 :=
   primeOfLucas 1831 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨61, prime61⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨61, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime1913 : Nat.Prime 1913 :=
   primeOfLucas 1913 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨239, prime239⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨239, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8758,7 +8039,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2243 : Nat.Prime 2243 :=
   primeOfLucas 2243 2
-    [⟨2, prime2⟩, ⟨19, prime19⟩, ⟨59, prime59⟩]
+    [⟨2, prime2⟩, ⟨19, prime19⟩, ⟨59, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8779,7 +8060,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime2741 : Nat.Prime 2741 :=
   primeOfLucas 2741 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨137, prime137⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨137, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8814,7 +8095,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime11491 : Nat.Prime 11491 :=
   primeOfLucas 11491 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨383, prime383⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨383, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8828,14 +8109,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime17417 : Nat.Prime 17417 :=
   primeOfLucas 17417 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨311, prime311⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨311, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime18973 : Nat.Prime 18973 :=
   primeOfLucas 18973 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨17, prime17⟩, ⟨31, prime31⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨17, prime17⟩, ⟨31, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8849,7 +8130,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime56269 : Nat.Prime 56269 :=
   primeOfLucas 56269 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨521, prime521⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨521, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8863,14 +8144,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime136949 : Nat.Prime 136949 :=
   primeOfLucas 136949 3
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨67, prime67⟩, ⟨73, prime73⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨7, prime7⟩, ⟨67, (by decide +kernel)⟩, ⟨73, prime73⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime181981 : Nat.Prime 181981 :=
   primeOfLucas 181981 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨337, prime337⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨337, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8884,7 +8165,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime238247 : Nat.Prime 238247 :=
   primeOfLucas 238247 5
-    [⟨2, prime2⟩, ⟨139, prime139⟩, ⟨857, prime857⟩]
+    [⟨2, prime2⟩, ⟨139, (by decide +kernel)⟩, ⟨857, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8905,7 +8186,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime531701 : Nat.Prime 531701 :=
   primeOfLucas 531701 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨13, prime13⟩, ⟨409, prime409⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨5, prime5⟩, ⟨13, prime13⟩, ⟨409, (by decide +kernel)⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -8933,21 +8214,21 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime8810959 : Nat.Prime 8810959 :=
   primeOfLucas 8810959 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨43, prime43⟩, ⟨71, prime71⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨37, prime37⟩, ⟨43, (by decide +kernel)⟩, ⟨71, prime71⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime10689221 : Nat.Prime 10689221 :=
   primeOfLucas 10689221 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨197, prime197⟩, ⟨2713, prime2713⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨5, prime5⟩, ⟨197, (by decide +kernel)⟩, ⟨2713, prime2713⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime12249407 : Nat.Prime 12249407 :=
   primeOfLucas 12249407 5
-    [⟨2, prime2⟩, ⟨13, prime13⟩, ⟨41, prime41⟩, ⟨11491, prime11491⟩]
+    [⟨2, prime2⟩, ⟨13, prime13⟩, ⟨41, (by decide +kernel)⟩, ⟨11491, prime11491⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -9038,7 +8319,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime816049082159 : Nat.Prime 816049082159 :=
   primeOfLucas 816049082159 11
-    [⟨2, prime2⟩, ⟨313, prime313⟩, ⟨1303592783, prime1303592783⟩]
+    [⟨2, prime2⟩, ⟨313, (by decide +kernel)⟩, ⟨1303592783, prime1303592783⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -9066,14 +8347,14 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime19614556795003 : Nat.Prime 19614556795003 :=
   primeOfLucas 19614556795003 2
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨23, prime23⟩, ⟨751, prime751⟩, ⟨14558483, prime14558483⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨13, prime13⟩, ⟨23, prime23⟩, ⟨751, (by decide +kernel)⟩, ⟨14558483, prime14558483⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime183740022061741 : Nat.Prime 183740022061741 :=
   primeOfLucas 183740022061741 2
-    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨23, prime23⟩, ⟨173, prime173⟩, ⟨256541317, prime256541317⟩]
+    [⟨2, prime2⟩, ⟨2, prime2⟩, ⟨3, prime3⟩, ⟨3, prime3⟩, ⟨5, prime5⟩, ⟨23, prime23⟩, ⟨173, (by decide +kernel)⟩, ⟨256541317, prime256541317⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -9101,7 +8382,7 @@ set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private theorem prime57917783729156770879 : Nat.Prime 57917783729156770879 :=
   primeOfLucas 57917783729156770879 3
-    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨167, prime167⟩, ⟨57802179370415939, prime57802179370415939⟩]
+    [⟨2, prime2⟩, ⟨3, prime3⟩, ⟨167, (by decide +kernel)⟩, ⟨57802179370415939, prime57802179370415939⟩]
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 18000 in
@@ -9135,7 +8416,7 @@ private theorem prime25203461701513142359544941042353656948909807605335583357455
 set_option maxRecDepth 18000 in
 set_option maxHeartbeats 0 in
 private def known1022 : List PrimeFactor :=
-  [⟨5, prime5⟩, ⟨29, prime29⟩, ⟨113, prime113⟩, ⟨293, prime293⟩,
+  [⟨5, prime5⟩, ⟨29, (by decide +kernel)⟩, ⟨113, prime113⟩, ⟨293, (by decide +kernel)⟩,
    ⟨6133, prime6133⟩, ⟨9929, prime9929⟩, ⟨136949, prime136949⟩, ⟨38780813, prime38780813⟩,
    ⟨58775221, prime58775221⟩, ⟨1253161372513, prime1253161372513⟩, ⟨2028060820549, prime2028060820549⟩, ⟨649301712182209, prime649301712182209⟩,
    ⟨9444732965601851473921, prime9444732965601851473921⟩, ⟨29673421931954761522736935889142708934673077, prime29673421931954761522736935889142708934673077⟩, ⟨252034617015131423595449410423536569489098076053355833574552632139920437893909, prime252034617015131423595449410423536569489098076053355833574552632139920437893909⟩]
