@@ -44,14 +44,6 @@ private theorem outside (xa : x ≠ a) (xb : x ≠ b) (xc : x ≠ c) :
     turn a b c x = x := by
   simp [turn,swap_apply_of_ne_of_ne xa xb,swap_apply_of_ne_of_ne xb xc]
 
-private theorem back (H : Triangles T) (w : Word T p i) : Word T p⁻¹ i := by
-  induction w with
-  | one => simpa using (Word.one (T := T))
-  | @step a b c e =>
-    simpa [turn,swap_comm b c,swap_comm a b] using Word.step (flip3 H e)
-  | mul _ _ i j => rw [mul_inv_rev,Nat.add_comm]; exact j.mul i
-  | more _ le i => exact i.more le
-
 private theorem evenWord (H : Triangles T) (w : Word T p i) : sign p = 1 := by
   induction w with
   | one => exact map_one _
@@ -75,10 +67,8 @@ private theorem On.grow (u : On U p) (le : U ⊆ R) : On R p :=
   fun x m => u x (fun a => m (le a))
 
 private theorem onTurn (ha : a ∈ U) (hb : b ∈ U) (hc : c ∈ U) :
-    On U (turn a b c) := by
-  intro x m
-  exact outside (by rintro rfl; contradiction) (by rintro rfl; contradiction)
-    (by rintro rfl; contradiction)
+    On U (turn a b c) :=
+  fun _ m => outside (fun h => m (h ▸ ha)) (fun h => m (h ▸ hb)) (fun h => m (h ▸ hc))
 
 private theorem cross (conn : Joined T U) (s : R ⊆ U) (ne : R.Nonempty)
     (proper : R ≠ U) :
@@ -89,19 +79,16 @@ private theorem cross (conn : Joined T U) (s : R ⊆ U) (ne : R.Nonempty)
   apply Subset.antisymm s
   intro y hy
   exact conn (fun t => t ∈ R)
-    (fun a b c e _ hb hc ha => Classical.byContradiction
-      (fun v => no ⟨a,b,c,e,ha,hb,v,hc⟩)) x y (s hx) hy hx
+    (fun a b c e _ hb hc ha => of_not_not fun v => no ⟨a,b,c,e,ha,hb,v,hc⟩) x y (s hx) hy hx
 
 private theorem maxSub (U : Finset (Fin n)) (P : Finset (Fin n) → Prop)
     (seed : ∃ s, s ⊆ U ∧ P s) :
     ∃ s, s ⊆ U ∧ P s ∧ ∀ t, t ⊆ U → P t → t.card ≤ s.card := by
   classical
-  have ne : (U.powerset.filter P).Nonempty := by
-    obtain ⟨s,u,v⟩ := seed
-    exact ⟨s,mem_filter.mpr ⟨mem_powerset.mpr u,v⟩⟩
-  obtain ⟨s,m,k⟩ := exists_max_image _ card ne
-  obtain ⟨u,v⟩ := mem_filter.mp m
-  exact ⟨s,mem_powerset.mp u,v,fun t a b => k t (mem_filter.mpr ⟨mem_powerset.mpr a,b⟩)⟩
+  obtain ⟨s,m,k⟩ := exists_max_image (U.powerset.filter P) card
+    (by simpa [Finset.Nonempty] using seed)
+  simp only [mem_filter,mem_powerset] at m k
+  exact ⟨s,m.1,m.2,fun t a b => k t ⟨a,b⟩⟩
 
 private def Go (T : System3 n) (U : Finset (Fin n)) (x y : Fin n) (k : ℕ) :=
   ∃ p, Word T p k ∧ On U p ∧ p x = y
@@ -123,36 +110,30 @@ private theorem Go.self (T : System3 n) (U : Finset (Fin n)) (x : Fin n) :
 decrease by one. Everywhere else it can be kept at least two. -/
 private theorem short (H : Triangles T) (C : Joined T U)
     (hx : x ∈ U) (hy : y ∈ U) : Go T U x y (2*U.card/3) := by
-  let P := fun R : Finset (Fin n) => R.Nonempty ∧
+  let P := fun R : Finset (Fin n) =>
     ∃ k : ℕ, 3*k+2 ≤ 2*R.card ∧ ∀ t ∈ R, Go T U x t k
-  obtain ⟨s,su,⟨ne,k,K,g⟩,maximal⟩ := maxSub U P
-    ⟨{x},singleton_subset_iff.mpr hx,singleton_nonempty _,0,by simp,
-      fun t m => (mem_singleton.mp m).symm ▸ Go.self T U x⟩
+  obtain ⟨s,su,⟨k,K,g⟩,maximal⟩ := maxSub U P
+    ⟨{x},by simp [hx],0,by simp,by simp [Go.self]⟩
   by_cases full : s = U
   · subst s
     exact (g y hy).more (by omega)
-  obtain ⟨a,b,c,e,ha,hb,bn,hc⟩ := cross C su ne full
+  obtain ⟨a,b,c,e,ha,hb,bn,hc⟩ := cross C su (card_pos.mp (by omega)) full
   have gb := (g a ha).next H e (su ha) hb hc
   have bs : insert b s ⊆ U := insert_subset hb su
   have sz := card_insert_of_notMem bn
   by_cases last : insert b s = U
-  · have eq : U.card = s.card + 1 := last ▸ sz
-    have m : y ∈ insert b s := last.symm ▸ hy
-    rcases mem_insert.mp m with rfl | ym
+  · subst last
+    rcases mem_insert.mp hy with rfl | ym
     · exact gb.more (by omega)
     · exact (g y ym).more (by omega)
   obtain ⟨d,f,l,r,dm,fm,fn,lm⟩ := cross C bs (insert_nonempty _ _) last
   have big := card_insert_of_notMem fn
   have noShort : ¬Go T U x f (k+1) := by
     intro gf
-    have m := maximal (insert f (insert b s)) (insert_subset fm bs)
-      ⟨insert_nonempty _ _,k+1,by omega,by
-        intro u hu
-        simp only [mem_insert] at hu
-        rcases hu with rfl | rfl | w
-        · exact gf
-        · exact gb
-        · exact (g u w).more (by omega)⟩
+    have m := maximal _ (insert_subset fm bs)
+      ⟨k+1,by omega,by
+        simp only [forall_mem_insert]
+        exact ⟨gf,gb,fun u w => (g u w).more (by omega)⟩⟩
     omega
   rcases mem_insert.mp dm with de | ds
   · subst d
@@ -163,81 +144,50 @@ private theorem short (H : Triangles T) (C : Joined T U)
       simp [fl.symm,lb,ls]
     have big' := card_insert_of_notMem nl
     have m := maximal _ (insert_subset lm (insert_subset fm bs))
-      ⟨insert_nonempty _ _,k+2,by omega,by
-        intro u hu
-        simp only [mem_insert] at hu
-        rcases hu with rfl | rfl | rfl | w
-        · exact gb.next H (rev3 H r) hb lm fm
-        · exact gb.next H r hb fm lm
-        · exact gb.more (by omega)
-        · exact (g u w).more (by omega)⟩
+      ⟨k+2,by omega,by
+        simp only [forall_mem_insert]
+        exact ⟨gb.next H (rev3 H r) hb lm fm,gb.next H r hb fm lm,gb.more (by omega),
+          fun u w => (g u w).more (by omega)⟩⟩
     omega
   · exact (noShort ((g d ds).next H r (su ds) fm lm)).elim
 
 private def Ready (T : System3 n) (U : Finset (Fin n)) :=
   U.Nonempty ∧ Joined T U ∧ ∀ g : Perm (Fin n), On U g → sign g = 1 →
-    ∃ k, Word T g k ∧ 3*k ≤ U.card^2+4*U.card
+    ∃ k, Word T g⁻¹ k ∧ 3*k ≤ U.card^2+4*U.card
+
+private theorem old : U ⊆ insert x (insert y U) := fun _ h => by simp [h]
+
+private theorem inY : y ∈ insert x (insert y U) := by simp
 
 private theorem joinMore (H : Triangles T) (C : Joined T U)
     (e : T a x y) (ha : a ∈ U) : Joined T (insert x (insert y U)) := by
   intro P K i j hi hj m
-  have old : U ⊆ insert x (insert y U) := fun _ h => mem_insert_of_mem (mem_insert_of_mem h)
   have f := C P (fun u v w r l q t => K u v w r (old l) (old q) (old t))
   have g : ∀ t ∈ insert x (insert y U), P t ↔ P a := by
     intro t ht
-    have ax := old ha
-    have mx : x ∈ insert x (insert y U) := by simp
-    have my : y ∈ insert x (insert y U) := by simp
+    have ax : a ∈ insert x (insert y U) := old ha
     simp only [mem_insert] at ht
     rcases ht with rfl | rfl | hm
-    · exact ⟨K _ _ _ (cyc H (rev3 H e) |> cyc H) mx ax my,K _ _ _ e ax mx my⟩
-    · exact ⟨K _ _ _ (cyc H (cyc H e)) my ax mx,K _ _ _ (rev3 H e) ax my mx⟩
+    · exact ⟨K _ _ _ (cyc H (rev3 H e) |> cyc H) (mem_insert_self _ _) ax inY,K _ _ _ e ax (mem_insert_self _ _) inY⟩
+    · exact ⟨K _ _ _ (cyc H (cyc H e)) inY ax (mem_insert_self _ _),K _ _ _ (rev3 H e) ax inY (mem_insert_self _ _)⟩
     · exact ⟨f _ _ hm ha,f _ _ ha hm⟩
   exact (g j hj).mpr ((g i hi).mp m)
 
-private theorem On.drop (u : On (insert x U) p) (e : p x = x) : On U p := by
-  intro t tU
-  by_cases tx : t = x
-  · exact tx.symm ▸ e
-  · exact u t (by simp [tx,tU])
+private theorem On.drop (u : On (insert x U) p) (e : p x = x) : On U p :=
+  fun t tU => if tx : t = x then tx.symm ▸ e else u t (by simp [tx,tU])
 
 /-- Place x by one transport to the anchor and one turn at most. -/
 private theorem place (H : Triangles T) (C : Joined T U) (ha : a ∈ U)
     (e : T a x y) (m : z ∈ insert x (insert y U)) :
     Go T (insert x (insert y U)) z x (2*U.card/3+1) := by
-  have old : U ⊆ insert x (insert y U) := fun _ h => mem_insert_of_mem (mem_insert_of_mem h)
-  have ax := old ha
-  have mx : x ∈ insert x (insert y U) := by simp
-  have my : y ∈ insert x (insert y U) := by simp
   simp only [mem_insert] at m
   rcases m with v | v | m
   · subst z
     exact (Go.self _ _ _).more (Nat.zero_le _)
   · subst z
-    exact ⟨_,(Word.step (flip3 H e)).more (by omega),onTurn my mx ax,first H (flip3 H e)⟩
+    exact ⟨_,(Word.step (flip3 H e)).more (by omega),onTurn inY (mem_insert_self _ _) (old ha),first H (flip3 H e)⟩
   · obtain ⟨s,w,o,t⟩ := short H C m ha
-    have u : Go T (insert x (insert y U)) z a (2*U.card/3) := ⟨s,w,o.grow old,t⟩
-    exact u.next H e ax mx my
-
-private theorem oldNotAlone (on : On (insert y U) p) (sg : sign p = 1)
-    (t : p y = a) (ay : a ≠ y) : U ≠ {a} := by
-  intro eq
-  subst U
-  have r : p a = y := by
-    have j := stays on (x := a) (by simp)
-    simp only [mem_insert,mem_singleton] at j
-    exact j.resolve_right (fun v => ay (p.injective (v.trans t.symm)))
-  have sw : p = swap y a := by
-    ext z
-    by_cases m : z = y
-    · subst z
-      simp [t]
-    by_cases l : z = a
-    · subst z
-      simp [r]
-    rw [on z (by simp [m,l]),swap_apply_of_ne_of_ne m l]
-  rw [sw,sign_swap ay.symm] at sg
-  exact (by decide : (-1 : ℤˣ) ≠ 1) sg
+    exact Go.next H ⟨s,w,o.grow old,t⟩ e (old ha) (mem_insert_self _ _) inY
 
 /-- If the second item is at the anchor, first move it off the anchor
 within the old region. When there is no such move, parity forbids this case. -/
@@ -245,8 +195,23 @@ private theorem dodge (H : Triangles T) (C : Joined T U) (ha : a ∈ U)
     (on : On (insert y U) p) (sg : sign p = 1) (ay : a ≠ y) (m : p y ∈ U) :
     ∃ w, Word T w 1 ∧ On U w ∧ w (p y) ∈ U ∧ w (p y) ≠ a := by
   by_cases eq : p y = a
-  · obtain ⟨b,t,u,r,hb,ht,na,hu⟩ := cross C (singleton_subset_iff.mpr ha)
-      (singleton_nonempty _) (oldNotAlone on sg eq ay).symm
+  · by_cases sU : U = {a}
+    · subst U
+      have r : p a = y := by
+        have j := stays on (x := a) (by simp)
+        simp only [mem_insert,mem_singleton] at j
+        exact j.resolve_right (fun v => ay (p.injective (v.trans eq.symm)))
+      have sw : p = swap y a := by
+        ext z
+        rw [swap_apply_def]
+        split_ifs with h h'
+        · rw [h,eq]
+        · rw [h',r]
+        · rw [on z (by simp [h,h'])]
+      rw [sw,sign_swap ay.symm] at sg
+      exact absurd sg (by decide)
+    obtain ⟨b,t,u,r,hb,ht,na,hu⟩ := cross C (singleton_subset_iff.mpr ha)
+      (singleton_nonempty _) (Ne.symm sU)
     rw [mem_singleton] at hb
     subst b
     exact ⟨_,.step r,onTurn ha ht hu,by rw [eq,first H r]; exact ht,
@@ -265,21 +230,17 @@ private theorem placeSecond (H : Triangles T) (C : Joined T U) (ha : a ∈ U)
   have ay := (H a x y e).2.2.1.symm
   obtain ⟨w,W,ow,mw,ne⟩ := dodge H C ha on sg ay m
   obtain ⟨s,S,os,sa⟩ := short H C mw ha
-  have old : U ⊆ insert x (insert y U) := fun _ h => mem_insert_of_mem (mem_insert_of_mem h)
-  have ax := old ha
-  have mx : x ∈ insert x (insert y U) := by simp
-  have my : y ∈ insert x (insert y U) := by simp
-  have gx : w (p y) ≠ x := by rintro q; exact nx (q ▸ mw)
-  have gy : w (p y) ≠ y := by rintro q; exact ny (q ▸ mw)
+  have ax : a ∈ insert x (insert y U) := old ha
+  have gx : w (p y) ≠ x := fun q => nx (q ▸ mw)
+  have gy : w (p y) ≠ y := fun q => ny (q ▸ mw)
   have r := flip3 H e
   have rd := (Word.step r).mul (S.mul ((Word.step e).mul W))
   refine ⟨_,rd.more (by omega),?_⟩
-  have ub := (onTurn my mx ax).mul
-    ((os.grow old).mul ((onTurn ax mx my).mul (ow.grow old)))
-  have ub' := ub.mul (on.grow (subset_insert _ _))
-  apply On.drop (x := y)
-  · apply On.drop ub'
-    simp only [Perm.mul_apply,on x (by simp [nx,(H a x y e).2.1]),
+  have ub := ((onTurn inY (mem_insert_self _ _) ax).mul
+    ((os.grow old).mul ((onTurn ax (mem_insert_self _ _) inY).mul (ow.grow old)))).mul
+    (on.grow (subset_insert _ _))
+  refine On.drop (x := y) (On.drop ub ?_) ?_
+  · simp only [Perm.mul_apply,on x (by simp [nx,(H a x y e).2.1]),
       ow x nx,middle H e,os y ny,first H r]
   · simp only [Perm.mul_apply,outside ne gx gy,sa,third]
 
@@ -294,12 +255,12 @@ private theorem enlarge (H : Triangles T) (B : Ready T U) (ha : a ∈ U)
   by_cases my : y ∈ U
   · rw [insert_eq_of_mem my] at oqg ⊢
     obtain ⟨k,w,l⟩ := sort _ oqg sq
-    refine ⟨_,by simpa using (back H Q).mul w,?_⟩
+    refine ⟨_,by simpa using w.mul Q,?_⟩
     rw [card_insert_of_notMem nx]
     nlinarith [Nat.div_mul_le_self (2*U.card) 3]
   · obtain ⟨r,R,s⟩ := placeSecond H C ha e nx my oqg sq
     obtain ⟨k,w,l⟩ := sort _ s (by rw [map_mul,evenWord H R,sq,mul_one])
-    refine ⟨_,by simpa using (back H Q).mul ((back H R).mul w),?_⟩
+    refine ⟨_,by simpa using (w.mul R).mul Q,?_⟩
     have xy := (H a x y e).2.1
     rw [card_insert_of_notMem (by simp [xy,nx] : x ∉ insert y U),card_insert_of_notMem my]
     nlinarith [Nat.div_mul_le_self (2*U.card) 3]
@@ -311,8 +272,7 @@ private theorem upper (hn : 3 ≤ n) (H : Triangles T) (C : Joined T univ)
   have seed : Ready T {z} := by
     refine ⟨singleton_nonempty _,?_,?_⟩
     · intro P _ x y hx hy px
-      rw [mem_singleton] at hx hy
-      exact hy.symm ▸ (hx ▸ px : P z)
+      simp_all
     · intro g o _
       have t : g = 1 := by
         apply Perm.ext
@@ -320,16 +280,15 @@ private theorem upper (hn : 3 ≤ n) (H : Triangles T) (C : Joined T univ)
         by_cases m : u ∈ ({z} : Finset _)
         · exact (mem_singleton.mp (stays o m)).trans (mem_singleton.mp m).symm
         · exact o u m
-      exact ⟨0,t.symm ▸ Word.one,Nat.zero_le _⟩
+      exact ⟨0,by simp [t]; exact .one,Nat.zero_le _⟩
   obtain ⟨s,su,B,mm⟩ := maxSub univ (Ready T) ⟨{z},subset_univ _,seed⟩
   by_cases f : s = univ
   · subst s
-    obtain ⟨k,w,l⟩ := B.2.2 p (fun x xU => False.elim (xU (mem_univ _))) sp
-    exact ⟨k,w,by simpa using l⟩
+    obtain ⟨k,w,l⟩ := B.2.2 p⁻¹ (by simp [On]) (by simp [sp])
+    exact ⟨k,by simpa using w,by simpa using l⟩
   obtain ⟨a,x,y,e,ha,_,nx,_⟩ := cross C su B.1 f
   have t := mm _ (subset_univ _) (enlarge H B ha e nx)
-  have he := eq_of_subset_of_card_le (show s ⊆ insert x (insert y s) from
-    fun _ m => mem_insert_of_mem (mem_insert_of_mem m)) t
+  have he := eq_of_subset_of_card_le old t
   exact (nx (he.symm ▸ mem_insert_self x (insert y s))).elim
 
 /- The path of triples. -/
@@ -352,23 +311,18 @@ private theorem pathTriangles : Triangles (path3 (n := n)) := by
 
 private theorem pathJoined (hn : 3 ≤ n) : Joined (path3 (n := n)) univ := by
   intro P K i j _ _ u
-  have adj : ∀ a b : Fin n, b.val = a.val + 1 → (P a ↔ P b) := by
-    intro a b e
-    obtain ⟨c,m⟩ : ∃ c, path3 a b c := by
-      by_cases endpt : b.val + 1 < n
-      · exact ⟨⟨b.val+1,endpt⟩,.inl ⟨e,rfl⟩⟩
-      · exact ⟨⟨a.val-1,by omega⟩,.inr (.inr (.inl ⟨by simp; omega,e⟩))⟩
-    exact ⟨K a b c m (mem_univ _) (mem_univ _) (mem_univ _),
-      K b a c (cyc pathTriangles (cyc pathTriangles (rev3 pathTriangles m)))
-        (mem_univ _) (mem_univ _) (mem_univ _)⟩
-  let z : Fin n := ⟨0,by omega⟩
-  have Z : ∀ k (l : k < n), P z ↔ P ⟨k,l⟩ := by
+  simp at K
+  have Z : ∀ k (l : k < n), P ⟨0,by omega⟩ ↔ P ⟨k,l⟩ := by
     intro k
     induction k with
-    | zero => intro; exact Iff.rfl
+    | zero => exact fun _ => .rfl
     | succ k ih =>
       intro h
-      exact (ih (by omega)).trans (adj _ _ rfl)
+      obtain ⟨c,m⟩ : ∃ c, path3 (n := n) ⟨k,by omega⟩ ⟨k+1,h⟩ c := by
+        by_cases endpt : k + 2 < n
+        · exact ⟨⟨k+2,endpt⟩,.inl ⟨rfl,rfl⟩⟩
+        · exact ⟨⟨k-1,by omega⟩,.inr (.inr (.inl ⟨by simp; omega,rfl⟩))⟩
+      exact (ih (by omega)).trans ⟨K _ _ c m,K _ _ c (cyc pathTriangles (flip3 pathTriangles m))⟩
   exact (Z j.val j.isLt).mp ((Z i.val i.isLt).mpr u)
 
 private def invBit (g : Perm (Fin n)) (x y : Fin n) : ℕ :=
@@ -439,8 +393,8 @@ private theorem pathCost (g : Perm (Fin n)) (e : path3 a b c) :
 private theorem budget (w : Word path3 p k) :
     ∀ q, inversions (q*p) ≤ inversions q + 2*k := by
   induction w with
-  | one => intro q; simp
-  | step e => intro q; exact pathCost q e
+  | one => simp
+  | step e => exact fun q => pathCost q e
   | @mul f g i j _ _ u v =>
     intro q
     rw [← mul_assoc]
@@ -452,27 +406,19 @@ private theorem budget (w : Word path3 p k) :
 private theorem reversal :
     2 * inversions (Fin.revPerm (n := n)) = n*(n-1) := by
   let f := invBit (Fin.revPerm (n := n))
-  have b : ∀ i j, f i j + f j i = if j = i then 0 else 1 := by
+  have b : ∀ i j, f i j + f j i + (if i = j then 1 else 0) = 1 := by
     intro i j
-    change (if i < j ∧ j.rev < i.rev then 1 else 0) +
-      (if j < i ∧ i.rev < j.rev then 1 else 0) = _
-    simp only [Fin.rev_lt_rev]
+    simp only [f,invBit,Fin.revPerm_apply,Fin.rev_lt_rev]
     split_ifs <;> omega
-  have row : ∀ i : Fin n, (∑ j, (if j = i then 0 else 1 : ℕ)) = n-1 := by
-    intro i
-    have d : (∑ j, ((if j = i then 0 else 1 : ℕ) + (if j = i then 1 else 0))) = n := by
-      have per : ∀ j, (if j = i then 0 else 1 : ℕ) + (if j = i then 1 else 0) = 1 :=
-        fun j => by split <;> rfl
-      simp [per]
-    rw [sum_add_distrib] at d
-    simp at d
-    omega
-  calc
-    2 * inversions (Fin.revPerm (n := n)) = ∑ i, ∑ j, (f i j + f j i) := by
-      simp only [sum_add_distrib]
-      rw [sum_comm (f := fun i j => f j i)]
-      exact two_mul _
-    _ = n*(n-1) := by simp_rw [b,row]; simp
+  have h : ∑ i, ∑ j, (f i j + f j i + if i = j then 1 else 0) = n * n := by
+    simp only [b]
+    simp
+  simp only [sum_add_distrib] at h
+  rw [sum_comm (f := fun i j => f j i)] at h
+  simp at h
+  rw [Nat.mul_sub_one]
+  change 2 * ∑ i, ∑ j, f i j = _
+  omega
 
 private theorem lower (hn : 3 ≤ n) :
     ∃ p : Perm (Fin n), sign p = 1 ∧
@@ -487,23 +433,17 @@ private theorem lower (hn : 3 ≤ n) :
       have u := single (r * swap a b) (a := a) (b := b) rfl
       rw [mul_assoc,swap_mul_self,mul_one] at u
       exact ⟨r * swap a b,by simp [sign_swap ab,h],u⟩
-  refine ⟨p,hp,?_⟩
-  intro k w
+  refine ⟨p,hp,fun k w => ?_⟩
   have t := budget w 1
-  have zz : inversions (1 : Perm (Fin n)) = 0 := by
-    have e : ∀ i j : Fin n, invBit 1 i j = 0 := by
-      intro i j
-      simp only [invBit,Perm.one_apply]
-      exact if_neg (fun h => (not_lt_of_ge h.1.le) h.2)
-    simp [inversions,e]
+  have zz : inversions (1 : Perm (Fin n)) = 0 :=
+    sum_eq_zero fun _ _ => sum_eq_zero fun _ _ => if_neg fun h => lt_asymm h.1 h.2
   rw [one_mul,zz] at t
   have v : 2 * inversions r = n*(n-1) := reversal
   omega
 
 end OMA.S_mse_3775949
 
-open OMA.S_mse_3775949
-
+open OMA.S_mse_3775949 in
 theorem OMA.solution : type_of% @OMA.S_mse_3775949.main := by
   intro n hn
   exact ⟨fun _ h c => upper hn h c,path3,pathTriangles,pathJoined hn,lower hn⟩
