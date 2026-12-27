@@ -13,70 +13,19 @@ open OMA.S_mo_485618 FirstOrder FirstOrder.Language
 
 /-! ### The numbering is injective -/
 
-lemma codeTerm_inj {n : ℕ} (t : Arith.Term (Empty ⊕ Fin n)) : ∀ s, codeTerm t = codeTerm s → t = s := by
+lemma codeTerm_inj {n : ℕ} (t : Arith.Term (Empty ⊕ Fin n)) : ∀ s, codeTerm t = codeTerm s ↔ t = s := by
   induction t with
-  | var x =>
-    intro s h
-    rcases x with x | i
-    · exact x.elim
-    cases s with
-    | var y =>
-      rcases y with y | j
-      · exact y.elim
-      · simp only [codeTerm, Nat.pair_eq_pair, true_and] at h
-        rw [Fin.ext h]
-    | func f ts =>
-      cases f <;> simp [codeTerm, symbol, Nat.pair_eq_pair] at h
+  | var x => rcases x with ⟨⟨⟩⟩ | i; rintro (⟨⟨⟨⟩⟩ | j⟩ | ⟨⟨⟩, us⟩) <;> simp [codeTerm, symbol, Fin.val_inj]
   | func f ts ih =>
-    intro s h
-    cases s with
-    | var y =>
-      rcases y with y | j
-      · exact y.elim
-      · cases f <;> simp [codeTerm, symbol, Nat.pair_eq_pair] at h
-    | func g us =>
-      simp only [codeTerm, Nat.pair_eq_pair] at h
-      obtain ⟨h1, h2⟩ := h
-      have h3 := Encodable.encode_injective h2
-      cases f <;> cases g <;> simp only [symbol] at h1 <;> first
-        | (exfalso; omega)
-        | (congr 1
-           funext i
-           exact ih i _ (congr_fun (List.ofFn_injective h3) i))
+    rintro (⟨⟨⟨⟩⟩ | j⟩ | ⟨g, us⟩)
+    · cases f <;> simp [codeTerm, symbol]
+    simp only [codeTerm, Term.func.injEq, Nat.pair_eq_pair, Encodable.encode_inj]
+    cases f <;> cases g <;> simp_all [symbol, funext_iff] <;> first | (intros; exact HEq.rfl) | nofun
 
-lemma code_inj {n : ℕ} (φ : Arith.BoundedFormula Empty n) : ∀ ψ, code φ = code ψ → φ = ψ := by
+lemma code_inj {n : ℕ} (φ : Arith.BoundedFormula Empty n) : ∀ ψ, code φ = code ψ ↔ φ = ψ := by
   induction φ with
-  | falsum =>
-    intro ψ h
-    cases ψ with
-    | falsum => rfl
-    | rel r _ => exact Empty.elim r
-    | _ => simp [code, Nat.pair_eq_pair] at h
-  | equal t s =>
-    intro ψ h
-    cases ψ with
-    | equal t' s' =>
-      simp only [code, Nat.pair_eq_pair, true_and] at h
-      rw [codeTerm_inj _ _ h.1, codeTerm_inj _ _ h.2]
-    | rel r _ => exact Empty.elim r
-    | _ => simp [code, Nat.pair_eq_pair] at h
-  | rel r _ => exact Empty.elim r
-  | imp φ₁ φ₂ ih₁ ih₂ =>
-    intro ψ h
-    cases ψ with
-    | imp ψ₁ ψ₂ =>
-      simp only [code, Nat.pair_eq_pair, true_and] at h
-      rw [ih₁ _ h.1, ih₂ _ h.2]
-    | rel r _ => exact Empty.elim r
-    | _ => simp [code, Nat.pair_eq_pair] at h
-  | all φ ih =>
-    intro ψ h
-    cases ψ with
-    | all ψ =>
-      simp only [code, Nat.pair_eq_pair, true_and] at h
-      rw [ih _ h]
-    | rel r _ => exact Empty.elim r
-    | _ => simp [code, Nat.pair_eq_pair] at h
+  | rel r => cases r
+  | _ => rintro (_ | _ | ⟨⟨⟩⟩) <;> simp_all [code, codeTerm_inj]
 
 /-! ### Numerals -/
 
@@ -165,17 +114,8 @@ lemma code_pad (k : ℕ) : code (pad k) = cp k := by
 lemma cp_primrec : Primrec cp :=
   Primrec₂.natPair.comp (Primrec.const 1) (Primrec₂.natPair.comp cn_primrec cn_primrec)
 
-lemma le_cp (k : ℕ) : k ≤ cp k :=
-  (le_cn k).trans ((Nat.left_le_pair _ _).trans (Nat.right_le_pair _ _))
-
-lemma pair_mono {a b c d : ℕ} (h : a ≤ c) (h' : b ≤ d) : Nat.pair a b ≤ Nat.pair c d := by
-  rcases h.eq_or_lt with rfl | h
-  · rcases h'.eq_or_lt with rfl | h'
-    · exact le_rfl
-    · exact (Nat.pair_lt_pair_right _ h').le
-  · rcases h'.eq_or_lt with rfl | h'
-    · exact (Nat.pair_lt_pair_left _ h).le
-    · exact ((Nat.pair_lt_pair_left _ h).trans (Nat.pair_lt_pair_right _ h')).le
+lemma lt_cp (k : ℕ) : k < cp k :=
+  ((le_cn k).trans (Nat.left_le_pair _ _)).trans_lt ((Nat.right_le_pair 0 _).trans_lt (Nat.pair_lt_pair_left _ Nat.one_pos))
 
 lemma craig (T : Arith.Theory) (hT : ∀ φ : Arith.Sentence, T ⊨ᵇ φ → φ ∈ T) (he : Enumerable T) :
     ∃ T₀ : Arith.Theory, DecidableAxioms T₀ ∧ ∀ φ : Arith.Sentence, φ ∈ T ↔ T₀ ⊨ᵇ φ := by
@@ -191,25 +131,19 @@ lemma craig (T : Arith.Theory) (hT : ∀ φ : Arith.Sentence, T ⊨ᵇ φ → φ
           (Primrec₂.natPair.comp (cp_primrec.comp u1) u2))
       · refine Primrec.eq.comp (Primrec.option_isSome.comp ?_) (Primrec.const true)
         exact Nat.Partrec.Code.primrec_evaln.comp ((u1.pair (Primrec.const e)).pair u2)
-    have h2 : PrimrecPred fun c : ℕ => ∃ m < c + 1, c = Nat.pair 2 (Nat.pair (cp m.unpair.1) m.unpair.2) ∧
-        (e.evaln m.unpair.1 m.unpair.2).isSome = true := h1.exists_lt.comp Primrec.succ Primrec.id
-    have h3 : ∀ c : ℕ, (∃ m < c + 1, c = Nat.pair 2 (Nat.pair (cp m.unpair.1) m.unpair.2) ∧
-        (e.evaln m.unpair.1 m.unpair.2).isSome = true) ↔ ∃ φ ∈ A, code φ = c := by
-      intro c
-      constructor
-      · rintro ⟨m, -, hc, hs⟩
-        obtain ⟨φ, hφ, hφ'⟩ := (he m.unpair.2).2 ⟨_, hs⟩
-        refine ⟨BoundedFormula.imp (pad m.unpair.1) φ, ⟨m.unpair.1, φ, hφ, by rw [hφ']; exact hs, rfl⟩, ?_⟩
-        rw [code, code_pad, hφ', hc]
-      · rintro ⟨_, ⟨k, φ, hφ, hs, rfl⟩, hc⟩
-        rw [code, code_pad] at hc
-        refine ⟨Nat.pair k (code φ), ?_, ?_⟩
-        · rw [← hc]
-          exact Nat.lt_succ_of_le ((pair_mono (le_cp k) le_rfl).trans (Nat.right_le_pair _ _))
-        · rw [Nat.unpair_pair]
-          exact ⟨hc.symm, hs⟩
-    obtain ⟨d, hd⟩ := h2.of_eq h3
-    exact ⟨d, hd.to_comp⟩
+    refine ((h1.exists_lt.comp Primrec.succ Primrec.id).of_eq fun c => ⟨?_, ?_⟩).computablePred
+    · rintro ⟨m, -, hc, hs⟩
+      obtain ⟨φ, hφ, hφ'⟩ := (he m.unpair.2).2 ⟨_, hs⟩
+      refine ⟨BoundedFormula.imp (pad m.unpair.1) φ, ⟨m.unpair.1, φ, hφ, by rw [hφ']; exact hs, rfl⟩, ?_⟩
+      rw [code, code_pad, hφ']
+      exact hc.symm
+    · rintro ⟨_, ⟨k, φ, hφ, hs, rfl⟩, hc⟩
+      rw [code, code_pad] at hc
+      refine ⟨Nat.pair k (code φ), ?_, ?_⟩
+      · rw [← hc]
+        exact Nat.lt_succ_of_le ((Nat.pair_lt_pair_left _ (lt_cp k)).le.trans (Nat.right_le_pair _ _))
+      · rw [Nat.unpair_pair]
+        exact ⟨hc.symm, hs⟩
   · constructor
     · intro hφ
       rw [Theory.models_sentence_iff]
@@ -478,33 +412,20 @@ lemma open_sentence (T : Arith.Theory) (he : Enumerable T) (htrue : ∀ φ ∈ T
   by_contra hcon
   push Not at hcon
   obtain ⟨ψ, hψ⟩ := halting_formula
-  let k : ℕ := code (BoundedFormula.imp ψ BoundedFormula.falsum)
-  let h : Nat.Partrec.Code → ℕ := fun c =>
-    Nat.pair 3 (Nat.pair 2 (Nat.pair (Nat.pair 1 (Nat.pair (Nat.pair 0 0) (cn (Encodable.encode c)))) k))
-  have hh : ∀ c, code (S ψ (Encodable.encode c)) = h c := by
-    intro c
-    have h1 : code (S ψ (Encodable.encode c)) = Nat.pair 3 (Nat.pair 2 (Nat.pair (Nat.pair 1 (Nat.pair (Nat.pair 0 0)
-        (codeTerm (num (Encodable.encode c) : Arith.Term (Empty ⊕ Fin 1))))) k)) := rfl
-    rw [h1, code_num]
-  have hc : Computable h := by
-    refine Primrec.to_comp ?_
-    exact Primrec₂.natPair.comp (Primrec.const 3) (Primrec₂.natPair.comp (Primrec.const 2)
-      (Primrec₂.natPair.comp (Primrec₂.natPair.comp (Primrec.const 1) (Primrec₂.natPair.comp (Primrec.const _)
-        (cn_primrec.comp Primrec.encode))) (Primrec.const k)))
-  have h1 : REPred fun c : Nat.Partrec.Code => ∃ φ ∈ T, code φ = h c := Partrec.comp he hc
+  have hc : Computable fun c : Nat.Partrec.Code => code (S ψ (Encodable.encode c)) :=
+    (Primrec₂.natPair.comp (Primrec.const 3) (Primrec₂.natPair.comp (Primrec.const 2)
+      (Primrec₂.natPair.comp (Primrec₂.natPair.comp (Primrec.const 1) (Primrec₂.natPair.comp (Primrec.const (Nat.pair 0 0))
+        (cn_primrec.comp Primrec.encode))) (Primrec.const (code (BoundedFormula.imp ψ BoundedFormula.falsum)))))).to_comp.of_eq
+      fun c => by rw [← code_num (n := 1)]; rfl
+  have h1 : REPred fun c : Nat.Partrec.Code => ∃ φ ∈ T, code φ = code (S ψ (Encodable.encode c)) := Partrec.comp he hc
   refine ComputablePred.halting_problem_not_re 0 (h1.of_eq fun c => ?_)
   have h2 : ℕ ⊨ S ψ (Encodable.encode c) ↔ ¬ (c.eval 0).Dom := by
     rw [S_true, hψ, Denumerable.ofNat_encode]
-  rw [← h2, ← hh]
-  constructor
-  · rintro ⟨φ, hφ, h3⟩
-    rw [← code_inj _ _ h3]
-    exact htrue φ hφ
-  · intro h3
-    exact ⟨_, hcon _ h3, rfl⟩
+  simp only [code_inj, exists_eq_right, ← h2]
+  exact ⟨htrue _, hcon _⟩
 
 theorem mainT : type_of% @OMA.S_mo_485618.main := by
-  refine ⟨fun φ ψ h => code_inj φ ψ h, fun T hT he => ⟨craig T hT he, fun htrue => ?_⟩⟩
+  refine ⟨fun φ ψ => (code_inj φ ψ).1, fun T hT he => ⟨craig T hT he, fun htrue => ?_⟩⟩
   obtain ⟨φ, h1, h2⟩ := open_sentence T he htrue
   refine ⟨φ, h1, h2, fun h3 => ?_⟩
   exact (Formula.realize_not.1 (htrue _ h3)) h1
