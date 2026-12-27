@@ -21,29 +21,12 @@ variable {A : Type u} {k : Cardinal.{u}} {U : Ultrafilter (Set A)}
 lemma diag (hU : NormalFine k U) {p : A → Set A → Prop}
     (h : ∀ a, ∀ᶠ t in (U : Filter (Set A)), p a t) :
     ∀ᶠ t in (U : Filter (Set A)), ∀ a ∈ t, p a t := by
-  by_contra hcon
-  rw [← Ultrafilter.eventually_not] at hcon
-  have hne : Nonempty A := by
-    obtain ⟨t, ht⟩ := hcon.exists
-    push Not at ht
-    exact ⟨ht.choose⟩
-  have : ∀ t : Set A, ∃ a, (¬ ∀ a ∈ t, p a t) → a ∈ t ∧ ¬ p a t := by
-    intro t
-    by_cases ht : ∀ a ∈ t, p a t
-    · exact ⟨Classical.arbitrary A, fun h' => absurd ht h'⟩
-    · push Not at ht
-      obtain ⟨a, h1, h2⟩ := ht
-      exact ⟨a, fun _ => ⟨h1, h2⟩⟩
-  choose f hf using this
-  obtain ⟨a, ha⟩ := hU.normal f (hcon.mono fun t ht => (hf t ht).1)
-  obtain ⟨t, h1, h2, h3⟩ := (hcon.and (ha.and (h a))).exists
-  have := (hf t h1).2
-  rw [h2] at this
-  exact this h3
-
-lemma covers (hU : NormalFine k U) (B : Set A) (hB : #B < k) :
-    ∀ᶠ t in (U : Filter (Set A)), B ⊆ t :=
-  (hU.complete B (fun b t => b.1 ∈ t) hB fun b => hU.fine b).mono fun _ ht b hb => ht ⟨b, hb⟩
+  refine (U.em _).resolve_right fun hc => ?_
+  push Not at hc
+  obtain ⟨f, hf⟩ := hc.choice
+  obtain ⟨a, ha⟩ := hU.normal f (hf.mono fun _ h => h.1)
+  obtain ⟨t, ⟨-, h1⟩, h2, h3⟩ := (hf.and (ha.and (h a))).exists
+  exact h1 (h2 ▸ h3)
 
 /-- Images of a complete ultrafilter are complete. -/
 lemma map_complete (hU : NormalFine k U) {X : Type u} (f : Set A → X) :
@@ -84,48 +67,32 @@ lemma strong_limit {k : Cardinal.{u}} (h : Measurable k) (a : Cardinal.{u}) (ha 
 lemma sc_measurable {k : Cardinal.{u}} (h : Supercompact k) : Measurable k := by
   obtain ⟨h0, h⟩ := h
   obtain ⟨U, hU⟩ := h k.out (by simp)
-  have : ∀ t : Set k.out, ∃ a, #t < k → a ∉ t := by
-    intro t
-    by_cases ht : #t < k
-    · by_contra hcon
-      push Not at hcon
-      have : t = Set.univ := Set.eq_univ_of_forall fun a => (hcon a).2
-      rw [this, mk_univ, mk_out] at ht
-      exact lt_irrefl _ ht
-    · have : Nonempty k.out := by
-        rw [← mk_ne_zero_iff, mk_out]; exact (aleph0_pos.trans h0).ne'
-      exact ⟨Classical.arbitrary _, fun h' => absurd h' ht⟩
-  choose f hf using this
+  obtain ⟨f, hf⟩ := (hU.small.mono fun t ht => not_forall.1 fun h' : ∀ a, a ∈ t =>
+    ht.ne (by rw [Set.eq_univ_of_forall h', mk_univ, mk_out])).choice
   refine ⟨h0, k.out, U.map f, by simp, map_complete hU f, fun x hx => ?_⟩
   have hx' : ∀ᶠ t in (U : Filter (Set k.out)), f t = x := hx
-  obtain ⟨t, h1, h2, h3⟩ := (hx'.and (hU.small.and (hU.fine x))).exists
-  exact hf t h2 (h1 ▸ h3)
+  obtain ⟨t, h1, h2, h3⟩ := (hx'.and (hf.and (hU.fine x))).exists
+  exact h2 (h1 ▸ h3)
 
 lemma measurable_regular {k : Cardinal.{u}} (h : Measurable k) : k.IsRegular := by
   obtain ⟨h0, X, W, hX, hW, hp⟩ := h
-  refine ⟨h0.le, ?_⟩
-  by_contra hcon
-  rw [not_le] at hcon
   let K : Type u := k.ord.ToType
   have hK : #K = k := by simp [K]
   obtain ⟨e⟩ := Cardinal.eq.1 (hX.trans hK.symm)
-  have hcof : Order.cof K < k := by rw [show Order.cof K = k.ord.cof from Ordinal.cof_toType _]; exact hcon
-  obtain ⟨S, hS, hS2⟩ := Order.exists_cof_eq K
+  refine ⟨h0.le, ?_⟩
+  rw [← Ordinal.cof_toType, Order.le_cof_iff]
+  refine fun S hS => not_lt.1 fun hcon => ?_
   have hsm : ∀ s : S, {x | s.1 < e x} ∈ W := by
     intro s
     have hIio : #(Set.Iic s.1) < k := by
-      have h1 : #(Set.Iio s.1) < k := by simpa [K] using mk_Iio_lt s.1 (by simp [K])
-      have h2 : Set.Iic s.1 = insert s.1 (Set.Iio s.1) := by ext x; simp [le_iff_eq_or_lt]
-      rw [h2]
-      exact mk_insert_le.trans_lt (add_lt_of_lt h0.le h1 (one_lt_aleph0.trans h0))
+      simpa [K] using mk_Iic_lt s.1 (by simp) (by simpa [K] using h0.le)
     have := inter_mem hW hIio (fun b => {e.symm b.1}ᶜ)
         (fun b => Ultrafilter.compl_mem_iff_notMem.2 (hp _))
     refine Filter.mem_of_superset this fun x hx => ?_
     by_contra hx2
     have := (Set.mem_iInter.1 hx) ⟨e x, Set.mem_Iic.2 (not_lt.1 hx2)⟩
     exact this (by simp)
-  have := inter_mem hW (I := S) (hS2 ▸ hcof) _ hsm
-  obtain ⟨x, hx⟩ := W.nonempty_of_mem this
+  obtain ⟨x, hx⟩ := W.nonempty_of_mem (inter_mem hW hcon _ hsm)
   obtain ⟨s, hs, hs2⟩ := hS (e x)
   exact absurd ((Set.mem_iInter.1 hx) ⟨s, hs⟩) (not_lt.2 hs2)
 
@@ -194,6 +161,16 @@ lemma measurable_of_family {X : Type u} (h0 : ℵ₀ < #X) (G : Set (Set X))
   · exact inter 𝓕 h' h
   · exact disj {x} (h2 x) hx
 
+lemma iio {k : Cardinal.{u}} (x : k.ord.ToType) : #(Set.Iio x) < k := by
+  simpa using mk_Iio_lt x (by simp)
+
+/-- A point of `k.ord.ToType` with exactly `c` predecessors. -/
+lemma enumK {k c : Cardinal.{u}} (h : c < k) : ∃ b : k.ord.ToType, #(Set.Iio b) = c := by
+  have h' : c.ord < Ordinal.type (α := k.ord.ToType) (· < ·) := by simpa using h
+  have := Ordinal.card_typein (α := k.ord.ToType) (r := (· < ·)) (Ordinal.enum _ ⟨_, h'⟩)
+  rw [Ordinal.typein_enum, card_ord] at this
+  exact ⟨_, this.symm⟩
+
 section
 variable {k : Cardinal.{u}}
 
@@ -205,165 +182,79 @@ lemma reflect (h : Supercompact k) (a : Cardinal.{u}) (ha : a < k) (ha0 : ℵ₀
   obtain ⟨_, K0, W0, hK0, hW0, hp0⟩ := sc_measurable h
   obtain ⟨eK⟩ := Cardinal.eq.1 (hK0.trans hK.symm)
   let W : Ultrafilter K := W0.map eK
-  have hW : CardinalInterFilter (W : Filter K) k := by
-    refine ⟨fun S hS h' => ?_⟩
-    have := inter_mem hW0 (I := S) hS (fun s => eK ⁻¹' s.1) (fun s => h' s.1 s.2)
-    have h2 : ∀ᶠ x in (W0 : Filter K0), eK x ∈ ⋂₀ S :=
-      Filter.mem_of_superset this fun x hx => Set.mem_sInter.2 fun s hs =>
-        (Set.mem_iInter.1 hx) ⟨s, hs⟩
-    exact h2
-  have hp : ∀ x : K, {x}ᶜ ∈ W := by
-    intro x
-    rw [Ultrafilter.compl_mem_iff_notMem]
-    intro hx
-    refine hp0 (eK.symm x) (Filter.mem_of_superset (show eK ⁻¹' {x} ∈ W0 from hx) ?_)
-    intro y hy
-    have : eK y = x := hy
-    simp [← this]
+  have hW : CardinalInterFilter (W : Filter K) k :=
+    inferInstanceAs (CardinalInterFilter (Filter.map eK W0) k)
+  have hp : ∀ x : K, {x}ᶜ ∈ W := fun x => Ultrafilter.compl_mem_iff_notMem.2 fun hx =>
+    hp0 (eK.symm x) (Filter.mem_of_superset (show eK ⁻¹' {x} ∈ W0 from hx)
+      fun y (hy : eK y = x) => by simp [← hy])
   let A : Type u := K ⊕ Set K
   obtain ⟨U, hU⟩ := h.2 A (by simp [A, hK])
   let r : Set A → Set K := fun t => {x | Sum.inl x ∈ t}
-  have hIio : ∀ x : K, #(Set.Iio x) < k := fun x => by
-    simpa [K] using mk_Iio_lt x (by simp [K])
-  have hr : ∀ B : Set K, #B < k → ∀ᶠ t in (U : Filter (Set A)), B ⊆ r t := by
-    intro B hB
-    refine (covers hU (Sum.inl '' B) (mk_image_le.trans_lt hB)).mono fun t ht x hx => ?_
-    exact ht ⟨x, hx, rfl⟩
-  -- the traces on K are initial segments
-  have hinit : ∀ᶠ t in (U : Filter (Set A)), ∀ x ∈ r t, Set.Iio x ⊆ r t := by
-    have := diag hU (p := fun a t => ∀ x, a = Sum.inl x → Set.Iio x ⊆ r t) (by
-      rintro (x | X)
-      · refine (hr _ (hIio x)).mono fun t ht y hy => ?_
-        cases hy; exact ht
-      · exact Filter.Eventually.of_forall fun t x hx => by cases hx)
-    exact this.mono fun t ht x hx => ht _ hx x rfl
-  have hrsmall : ∀ᶠ t in (U : Filter (Set A)), #(r t) < k := by
-    refine hU.small.mono fun t ht => lt_of_le_of_lt ?_ ht
-    exact mk_preimage_of_injective (Sum.inl : K → A) t Sum.inl_injective
+  have hrsmall : ∀ᶠ t in (U : Filter (Set A)), #(r t) < k :=
+    hU.small.mono fun t => (mk_preimage_of_injective _ t Sum.inl_injective).trans_lt
   -- every subset of the trace is the trace of a set with a name in t
   have hguess : ∀ᶠ t in (U : Filter (Set A)), ∀ B : Set K, ∃ X : Set K, Sum.inr X ∈ t ∧
       ∀ x ∈ r t, (x ∈ B ↔ x ∈ X) := by
-    by_contra hcon
-    rw [← Ultrafilter.eventually_not] at hcon
-    have : ∀ t : Set A, ∃ B : Set K, (¬ ∀ B : Set K, ∃ X : Set K, Sum.inr X ∈ t ∧
-        ∀ x ∈ r t, (x ∈ B ↔ x ∈ X)) → ¬ ∃ X : Set K, Sum.inr X ∈ t ∧ ∀ x ∈ r t, (x ∈ B ↔ x ∈ X) := by
-      intro t
-      by_cases ht : ∀ B : Set K, ∃ X : Set K, Sum.inr X ∈ t ∧ ∀ x ∈ r t, (x ∈ B ↔ x ∈ X)
-      · exact ⟨∅, fun h' => absurd ht h'⟩
-      · obtain ⟨B, hB⟩ := not_forall.1 ht
-        exact ⟨B, fun _ => hB⟩
-    choose B hB using this
+    refine (U.em _).resolve_right fun hcon => ?_
+    simp only [not_forall] at hcon
+    obtain ⟨B, hB⟩ := hcon.choice
     let X : Set K := {x | ∀ᶠ t in (U : Filter (Set A)), x ∈ B t}
-    have hd := diag hU (p := fun a t => ∀ x, a = Sum.inl x → (x ∈ B t ↔ x ∈ X)) (by
-      rintro (x | Y)
-      · by_cases hx : x ∈ X
-        · have hx' : ∀ᶠ t in (U : Filter (Set A)), x ∈ B t := hx
-          refine hx'.mono fun t ht y hy => ?_
-          cases hy; exact ⟨fun _ => hx, fun _ => ht⟩
-        · have hx' : ∀ᶠ t in (U : Filter (Set A)), ¬ x ∈ B t := Ultrafilter.eventually_not.2 hx
-          refine hx'.mono fun t ht y hy => ?_
-          cases hy; exact ⟨fun h' => absurd h' ht, fun h' => absurd h' hx⟩
-      · exact Filter.Eventually.of_forall fun t x hx => by cases hx)
-    obtain ⟨t, h1, h2, h3⟩ := (hcon.and (hd.and (hU.fine (Sum.inr X)))).exists
-    exact hB t h1 ⟨X, h3, fun x hx => h2 _ hx x rfl⟩
+    have hd := diag hU (p := fun a t => Sum.elim (fun x => x ∈ B t ↔ x ∈ X) (fun _ => True) a) (by
+      rintro (x | _)
+      · exact (U.em (x ∈ B ·)).elim (fun hx => hx.mono fun _ h => iff_of_true h hx)
+          fun hx => hx.mono fun _ h => iff_of_false h (Ultrafilter.eventually_not.1 hx)
+      · exact .of_forall fun _ => trivial)
+    obtain ⟨t, h1, h2, h3⟩ := (hB.and (hd.and (hU.fine (Sum.inr X)))).exists
+    exact h1 ⟨X, h3, fun x hx => h2 (Sum.inl x) hx⟩
   -- small families of measure one sets with names in t have a common point in the trace
   have hcompl : ∀ᶠ t in (U : Filter (Set A)), ∀ 𝓕 : Set (Set K), (∀ X ∈ 𝓕, X ∈ W ∧ Sum.inr X ∈ t) →
       #𝓕 < #(r t) → ∃ x ∈ r t, ∀ X ∈ 𝓕, x ∈ X := by
-    by_contra hcon
-    rw [← Ultrafilter.eventually_not] at hcon
-    have hcon2 := hcon.and (hrsmall.and (hU.fine (Sum.inr Set.univ)))
-    have : ∀ t : Set A, ∃ (𝓕 : Set (Set K)) (b : K) (g : K → Set K),
-        ((¬ ∀ 𝓕 : Set (Set K), (∀ X ∈ 𝓕, X ∈ W ∧ Sum.inr X ∈ t) →
-          #𝓕 < #(r t) → ∃ x ∈ r t, ∀ X ∈ 𝓕, x ∈ X) ∧ #(r t) < k ∧ Sum.inr Set.univ ∈ t) →
-        (¬ ∃ x ∈ r t, ∀ X ∈ 𝓕, x ∈ X) ∧ b ∈ r t ∧ (∀ x, g x ∈ W ∧ Sum.inr (g x) ∈ t) ∧
-          ∀ X ∈ 𝓕, ∃ x < b, g x = X := by
-      intro t
-      by_cases ht : ((¬ ∀ 𝓕 : Set (Set K), (∀ X ∈ 𝓕, X ∈ W ∧ Sum.inr X ∈ t) →
-          #𝓕 < #(r t) → ∃ x ∈ r t, ∀ X ∈ 𝓕, x ∈ X) ∧ #(r t) < k ∧ Sum.inr Set.univ ∈ t)
-      swap
-      · have hne : Nonempty K := by
-          rw [← mk_ne_zero_iff, hK]; exact (aleph0_pos.trans h.1).ne'
-        exact ⟨∅, Classical.arbitrary K, fun _ => ∅, fun h' => absurd h' ht⟩
-      obtain ⟨h1, h2, h3⟩ := ht
+    refine (U.em _).resolve_right fun hcon => ?_
+    have : ∀ᶠ t in (U : Filter (Set A)), ∃ b : K, ∃ g : K → Set K, b ∈ r t ∧
+        (∀ x, g x ∈ W ∧ Sum.inr (g x) ∈ t) ∧ ∀ x ∈ r t, ∃ y < b, x ∉ g y := by
+      filter_upwards [hcon, hrsmall, hU.fine (Sum.inr Set.univ)] with t h1 h2 h3
       push Not at h1
       obtain ⟨𝓕, hF1, hF2, hF3⟩ := h1
+      obtain ⟨b0, hb0⟩ := enumK (hF2.trans h2)
       -- a point b of the trace with at least as many predecessors as the family has members
-      have hb : ∃ b ∈ r t, #𝓕 ≤ #(Set.Iio b) := by
-        have hlt : (#𝓕).ord < Ordinal.type (α := K) (· < ·) := by
-          have : Ordinal.type (α := K) (· < ·) = k.ord := Ordinal.type_toType _
-          rw [this]
-          exact ord_lt_ord.2 (hF2.trans h2)
-        let b0 : K := Ordinal.enum (α := K) (· < ·) ⟨(#𝓕).ord, hlt⟩
-        have hb0 : #(Set.Iio b0) = #𝓕 := by
-          have e1 : Ordinal.typein (α := K) (· < ·) b0 = (#𝓕).ord := Ordinal.typein_enum _ hlt
-          have e2 := Ordinal.card_typein (r := ((· < ·) : K → K → Prop)) b0
-          rw [e1, card_ord] at e2
-          exact e2.symm
-        by_contra hcon3
-        push Not at hcon3
-        have : r t ⊆ Set.Iio b0 := by
-          intro x hx
-          by_contra hx2
-          have : Set.Iio b0 ⊆ Set.Iio x := Set.Iio_subset_Iio (not_lt.1 hx2)
-          exact absurd (hcon3 x hx) (not_lt.2 (hb0 ▸ mk_le_mk_of_subset this))
-        exact absurd hF2 (not_lt.2 (hb0 ▸ mk_le_mk_of_subset this))
-      obtain ⟨b, hb1, hb2⟩ := hb
-      obtain ⟨e⟩ := hb2
+      obtain ⟨b, hb1, ⟨e⟩⟩ : ∃ b ∈ r t, #𝓕 ≤ #(Set.Iio b) := by
+        by_contra! hc
+        exact hF2.not_ge (hb0 ▸ mk_le_mk_of_subset fun x hx => not_le.1 fun h =>
+          (hc x hx).not_ge (hb0 ▸ mk_le_mk_of_subset (Set.Iio_subset_Iio h)))
       classical
-      refine ⟨𝓕, b, fun x => if hx : ∃ X : 𝓕, (e X).1 = x then hx.choose.1 else Set.univ, fun _ => ⟨?_, hb1, ?_, ?_⟩⟩
-      · rintro ⟨x, hx1, hx2⟩
-        obtain ⟨X, hX, hX2⟩ := hF3 x hx1
-        exact hX2 (hx2 X hX)
-      · intro x
-        dsimp only
+      refine ⟨b, fun x => if hx : ∃ X : 𝓕, (e X).1 = x then hx.choose.1 else Set.univ, hb1,
+        fun x => ?_, fun x hx => ?_⟩
+      · dsimp only
         split_ifs with hx
         · exact hF1 _ hx.choose.2
         · exact ⟨Filter.univ_mem, h3⟩
-      · intro X hX
+      · obtain ⟨X, hX, hX2⟩ := hF3 x hx
         refine ⟨(e ⟨X, hX⟩).1, (e ⟨X, hX⟩).2, ?_⟩
         have hx : ∃ Y : 𝓕, (e Y).1 = (e ⟨X, hX⟩).1 := ⟨_, rfl⟩
         dsimp only
-        rw [dif_pos hx]
-        have := e.injective (Subtype.ext hx.choose_spec)
-        rw [this]
-    choose 𝓕 b g hg using this
-    obtain ⟨b1, hb1⟩ := hU.normal (fun t => Sum.inl (b t)) (hcon2.mono fun t ht => (hg t ht).2.1)
-    have hc : ∀ x : K, ∃ X, ∀ᶠ t in (U : Filter (Set A)), Sum.inr (g t x) = X := fun x =>
-      hU.normal (fun t => Sum.inr (g t x)) (hcon2.mono fun t ht => ((hg t ht).2.2.1 x).2)
-    choose X hX using hc
-    obtain ⟨t0, ht0, ht0b⟩ := (hcon2.and hb1).exists
-    have hall := hU.complete (Set.Iio (b t0)) (fun x t => (Sum.inr (g t x.1) : A) = X x.1) (hIio _)
-      (fun x => hX x.1)
-    have hall2 := (hcon2.and hb1).and hall
-    obtain ⟨t1, ⟨ht1, ht1b⟩, ht1X⟩ := hall2.exists
-    have hm := inter_mem hW (hIio (b t0)) (fun x => g t1 x.1) (fun x => ((hg t1 ht1).2.2.1 x.1).1)
-    obtain ⟨x, hx⟩ := W.nonempty_of_mem hm
-    obtain ⟨t2, ⟨⟨ht2, ht2b⟩, ht2X⟩, hx2⟩ := (hall2.and (hU.fine (Sum.inl x))).exists
-    refine (hg t2 ht2).1 ⟨x, hx2, fun Y hY => ?_⟩
-    obtain ⟨y, hy, rfl⟩ := (hg t2 ht2).2.2.2 Y hY
-    have e0 : b t2 = b t0 := Sum.inl_injective (ht2b.trans ht0b.symm)
-    rw [e0] at hy
-    have e1 : g t2 y = g t1 y := Sum.inr_injective ((ht2X ⟨y, hy⟩).trans (ht1X ⟨y, hy⟩).symm)
-    rw [e1]
-    exact (Set.mem_iInter.1 hx) ⟨y, hy⟩
-  have hcompln : ∀ᶠ t in (U : Filter (Set A)), ∀ x ∈ r t, (Sum.inr ({x}ᶜ : Set K) : A) ∈ t := by
-    have := diag hU (p := fun a t => ∀ x, a = Sum.inl x → (Sum.inr ({x}ᶜ : Set K) : A) ∈ t) (by
-      rintro (x | Y)
-      · refine (hU.fine (Sum.inr ({x}ᶜ : Set K))).mono fun t ht y hy => ?_
-        cases hy; exact ht
-      · exact Filter.Eventually.of_forall fun t x hx => by cases hx)
-    exact this.mono fun t ht x hx => ht _ hx x rfl
-  have hcompl2 : ∀ᶠ t in (U : Filter (Set A)), ∀ X : Set K, Sum.inr X ∈ t → (Sum.inr Xᶜ : A) ∈ t := by
-    have := diag hU (p := fun a t => ∀ X, a = Sum.inr X → (Sum.inr (Xᶜ : Set K) : A) ∈ t) (by
-      rintro (x | Y)
-      · exact Filter.Eventually.of_forall fun t x hx => by cases hx
-      · refine (hU.fine (Sum.inr (Yᶜ : Set K))).mono fun t ht y hy => ?_
-        cases hy; exact ht)
-    exact this.mono fun t ht x hx => ht _ hx x rfl
+        rwa [dif_pos hx, e.injective (Subtype.ext hx.choose_spec)]
+    obtain ⟨b, hb⟩ := this.choice
+    obtain ⟨g, hg⟩ := hb.choice
+    obtain ⟨b1, hb1⟩ := hU.normal (fun t => Sum.inl (b t)) (hg.mono fun t ht => ht.1)
+    choose X hX using fun y => hU.normal (fun t => Sum.inr (g t y)) (hg.mono fun t ht => (ht.2.1 y).2)
+    obtain ⟨t0, rfl⟩ := hb1.exists
+    have hall := (hg.and hb1).and (hU.complete (Set.Iio (b t0))
+      (fun y t => (Sum.inr (g t y.1) : A) = X y.1) (iio _) fun y => hX y.1)
+    obtain ⟨t1, ⟨ht1, -⟩, ht1X⟩ := hall.exists
+    obtain ⟨x, hx⟩ := W.nonempty_of_mem
+      (inter_mem hW (iio (b t0)) (fun y => g t1 y.1) fun y => (ht1.2.1 y.1).1)
+    obtain ⟨t2, ⟨⟨ht2, ht2b⟩, ht2X⟩, hx2⟩ := (hall.and (hU.fine (Sum.inl x))).exists
+    obtain ⟨y, hy, hy2⟩ := ht2.2.2 x hx2
+    rw [Sum.inl_injective ht2b] at hy
+    exact hy2 (Sum.inr_injective ((ht2X ⟨y, hy⟩).trans (ht1X ⟨y, hy⟩).symm) ▸
+      Set.mem_iInter.1 hx ⟨y, hy⟩)
+  -- names of complements of points of the trace and of named sets are in t
+  have hc := diag hU (p := fun a t => (Sum.inr (Sum.elim (fun x => {x}ᶜ) compl a) : A) ∈ t)
+    fun _ => hU.fine _
   obtain ⟨B, hB⟩ := (le_mk_iff_exists_set (α := K) (c := a)).1 (hK ▸ ha.le)
-  obtain ⟨t, ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ :=
-    (((((hrsmall.and hguess).and hcompl).and hcompln).and hcompl2).and (hr B (hB ▸ ha))).exists
-  have hle : a ≤ #(r t) := hB ▸ mk_le_mk_of_subset h6
+  obtain ⟨t, h1, h2, h3, h4, h6⟩ := (hrsmall.and (hguess.and (hcompl.and (hc.and
+    (hU.complete B (fun b t => (Sum.inl b.1 : A) ∈ t) (hB ▸ ha) fun _ => hU.fine _))))).exists
+  have hle : a ≤ #(r t) := hB ▸ mk_le_mk_of_subset fun b hb => h6 ⟨b, hb⟩
   refine ⟨#(r t), hle, h1, measurable_of_family (ha0.trans_le hle)
     {B | ∃ X : Set K, X ∈ W ∧ Sum.inr X ∈ t ∧ B = {x | x.1 ∈ X}} ?_ ?_ ?_⟩
   · intro C
@@ -374,10 +265,10 @@ lemma reflect (h : Supercompact k) (a : Cardinal.{u}) (ha : a < k) (ha0 : ℵ₀
       simpa using this
     rcases W.mem_or_compl_mem X with hw | hw
     · exact Or.inl ⟨X, hw, hX, hC⟩
-    · refine Or.inr ⟨Xᶜ, hw, h5 X hX, ?_⟩
+    · refine Or.inr ⟨Xᶜ, hw, h4 (Sum.inr X) hX, ?_⟩
       rw [hC]; rfl
   · intro x
-    refine ⟨{x.1}ᶜ, hp _, h4 _ x.2, ?_⟩
+    refine ⟨{x.1}ᶜ, hp _, h4 (Sum.inl x.1) x.2, ?_⟩
     ext y
     simp [Subtype.ext_iff]
   · intro 𝓕 hF hF2
@@ -412,84 +303,38 @@ lemma strongly_measurable {k : Cardinal.{u}} (h : StronglyCompact k) : Measurabl
     exact lt_irrefl _ h1⟩
   obtain ⟨U, hU, hU2⟩ := h.2.2 K F hF inferInstance
   refine ⟨h.1, K, U, hK, hU2, fun x hx => ?_⟩
-  have : {x}ᶜ ∈ U := hU (by
-    rw [Filter.mem_cocardinal, compl_compl, mk_singleton]
-    exact one_lt_aleph0.trans h.1)
-  exact (Ultrafilter.compl_mem_iff_notMem.1 this) hx
+  exact Ultrafilter.compl_mem_iff_notMem.1 (hU (Filter.eventually_cocardinal_ne x) : {x}ᶜ ∈ U) hx
 
 lemma menas {k : Cardinal.{u}} (h : Measurable k) (hu : UnboundedBelow StronglyCompact k) :
     StronglyCompact k := by
+  refine ⟨h.1, measurable_regular h, fun S F hF hc => ?_⟩
   obtain ⟨h0, X, W, hX, hW, hp⟩ := h
-  refine ⟨h0, measurable_regular ⟨h0, X, W, hX, hW, hp⟩, fun S F hF hc => ?_⟩
   -- index the cardinals below k by the points of X
   let K : Type u := k.ord.ToType
   have hK : #K = k := by simp [K]
   obtain ⟨e⟩ := Cardinal.eq.1 (hX.trans hK.symm)
-  have hIio : ∀ x : K, #(Set.Iio x) < k := fun x => by
-    simpa [K] using mk_Iio_lt x (by simp [K])
-  have : ∀ x : X, ∃ V : Ultrafilter S, (V : Filter S) ≤ F ∧
-      ∃ m, #(Set.Iio (e x)) < m ∧ CardinalInterFilter (V : Filter S) m := by
-    intro x
-    obtain ⟨m, h1, h2, h3⟩ := hu _ (hIio (e x))
-    obtain ⟨V, hV, hV2⟩ := h3.2.2 S F hF (CardinalInterFilter.of_cardinalInterFilter_of_le F h2.le)
-    exact ⟨V, hV, m, h1, hV2⟩
-  choose V hV m hm hV2 using this
+  choose m hm using fun x : X => hu _ (iio (e x))
+  choose V hV hV2 using fun x => (hm x).2.2.2.2 S F hF (.of_cardinalInterFilter_of_lt F (hm x).2.1)
   -- almost all x have many predecessors
-  have hlarge : ∀ c < k, ∀ᶠ x in (W : Filter X), c ≤ #(Set.Iio (e x)) := by
-    intro c hck
-    -- the bad points form a set of size at most c
-    by_contra hcon
-    rw [← Ultrafilter.eventually_not] at hcon
-    have hlt : c.ord < Ordinal.type (α := K) (· < ·) := by
-      have : Ordinal.type (α := K) (· < ·) = k.ord := Ordinal.type_toType _
-      rw [this]
-      exact ord_lt_ord.2 hck
-    let b0 : K := Ordinal.enum (α := K) (· < ·) ⟨c.ord, hlt⟩
-    have hb0 : #(Set.Iio b0) = c := by
-      have e1 : Ordinal.typein (α := K) (· < ·) b0 = c.ord := Ordinal.typein_enum _ hlt
-      have e2 := Ordinal.card_typein (r := ((· < ·) : K → K → Prop)) b0
-      rw [e1, card_ord] at e2
-      exact e2.symm
-    have hsub : ∀ x, ¬ c ≤ #(Set.Iio (e x)) → e x ∈ Set.Iio b0 := by
-      intro x hx
-      by_contra hx2
-      exact hx (hb0 ▸ mk_le_mk_of_subset (Set.Iio_subset_Iio (not_lt.1 hx2)))
-    have h1 := inter_mem hW (I := Set.Iio b0) (hb0 ▸ hck) (fun b => {e.symm b.1}ᶜ)
-        (fun b => Ultrafilter.compl_mem_iff_notMem.2 (hp _))
-    obtain ⟨x, hx1, hx2⟩ := (hcon.and h1).exists
-    have := (Set.mem_iInter.1 hx2) ⟨e x, hsub x hx1⟩
-    exact this (by simp)
-  let G : Filter S :=
-    { sets := {B | ∀ᶠ x in (W : Filter X), B ∈ V x}
-      univ_sets := Filter.Eventually.of_forall fun x => Filter.univ_mem
-      sets_of_superset := fun {B C} hB hBC => Filter.Eventually.mono hB fun x hx =>
-        Filter.mem_of_superset hx hBC
-      inter_sets := fun {B C} hB hC => (Filter.Eventually.and hB hC).mono fun x hx =>
-        Filter.inter_mem hx.1 hx.2 }
-  have hG : ∀ B, Bᶜ ∉ G ↔ B ∈ G := by
-    intro B
-    have : Bᶜ ∈ G ↔ ¬ B ∈ G := by
-      change (∀ᶠ x in (W : Filter X), Bᶜ ∈ V x) ↔ ¬ ∀ᶠ x in (W : Filter X), B ∈ V x
-      rw [← Ultrafilter.eventually_not]
-      simp only [Ultrafilter.compl_mem_iff_notMem]
-    rw [this, not_not]
-  refine ⟨Ultrafilter.ofComplNotMemIff G hG, fun B hB => ?_, ⟨fun 𝓕 h1 h2 => ?_⟩⟩
+  have hlarge : ∀ c < k, ∀ᶠ x in (W : Filter X), c ≤ #(Set.Iio (e x)) := fun c hck => by
+    obtain ⟨b0, hb0⟩ := enumK hck
+    have : ∀ᶠ x in (W : Filter X), e x ∉ Set.Iio b0 := Filter.mem_of_superset
+      (inter_mem hW (I := Set.Iio b0) (hb0 ▸ hck) (fun b => {e.symm b.1}ᶜ)
+        fun b => Ultrafilter.compl_mem_iff_notMem.2 (hp _))
+      fun x hx h => Set.mem_iInter.1 hx ⟨e x, h⟩ (by simp)
+    exact this.mono fun x hx => hb0 ▸ mk_le_mk_of_subset (Set.Iio_subset_Iio (not_lt.1 hx))
+  -- the limit of the ultrafilters V x along W
+  refine ⟨W.bind V, fun B hB => ?_, ⟨fun 𝓕 h1 h2 => ?_⟩⟩
   · exact Filter.Eventually.of_forall (f := (W : Filter X)) (p := fun x => B ∈ V x) fun x => hV x hB
-  · have h3 : ∀ᶠ x in (W : Filter X), ∀ B ∈ 𝓕, B ∈ V x := by
-      have := inter_mem hW (I := 𝓕) h1 (fun B => {x | B.1 ∈ V x}) (fun B => h2 _ B.2)
-      refine Filter.mem_of_superset this fun x hx B hB => ?_
-      exact (Set.mem_iInter.1 hx) ⟨B, hB⟩
-    have h4 : ∀ᶠ x in (W : Filter X), ⋂₀ 𝓕 ∈ V x := by
-      filter_upwards [h3, hlarge _ h1] with x hx1 hx2
-      exact (hV2 x).cardinal_sInter_mem 𝓕 (hx2.trans_lt (hm x)) hx1
-    exact h4
+  · have h3 : ∀ᶠ x in (W : Filter X), ∀ B ∈ 𝓕, B ∈ V x := Filter.mem_of_superset
+      (inter_mem hW (I := 𝓕) h1 (fun B => {x | B.1 ∈ V x}) fun B => h2 _ B.2)
+      fun x hx B hB => Set.mem_iInter.1 hx ⟨B, hB⟩
+    exact (show ∀ᶠ x in (W : Filter X), ⋂₀ 𝓕 ∈ V x from (h3.and (hlarge _ h1)).mono
+      fun x hx => (hV2 x).cardinal_sInter_mem 𝓕 (hx.2.trans_lt (hm x).1) hx.1)
 
-theorem mainT : type_of% @OMA.S_mo_239154.main := by
-  intro k
-  refine ⟨fun h => ⟨sc_strongly h, sc_measurable h, unbounded_of_sc h⟩, fun h hu => ⟨menas h hu, ?_⟩⟩
-  intro a ha
-  obtain ⟨m, h1, h2, h3⟩ := hu a ha
-  exact ⟨m, h1, h2, strongly_measurable h3⟩
+theorem mainT : type_of% @OMA.S_mo_239154.main := fun _ =>
+  ⟨fun h => ⟨sc_strongly h, sc_measurable h, unbounded_of_sc h⟩, fun h hu =>
+    ⟨menas h hu, fun a ha => (hu a ha).imp fun _ h => ⟨h.1, h.2.1, strongly_measurable h.2.2⟩⟩⟩
 
 end OMA.P_mo_239154
 
