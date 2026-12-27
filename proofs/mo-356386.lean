@@ -6,64 +6,48 @@ open OMA.S_mo_356386 CategoryTheory Limits
 universe v u
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-lemma loopD_incl (K : ChainComplex C ℕ) (i : ℕ) : loopD K i ≫ loopIncl K i = loopIncl K (i + 1) ≫ K.d (i + 2) (i + 1) := by
-  cases i with
-  | zero => exact (kernel.lift_ι _ _ _).trans (Category.id_comp _).symm
-  | succ i => exact (Category.comp_id _).trans (Category.id_comp _).symm
+instance incl_iso (K : ChainComplex C ℕ) (i : ℕ) : IsIso (incl K (i + 1)) := inferInstanceAs (IsIso (𝟙 (K.X (i + 2))))
 
 instance (K : ChainComplex C ℕ) (i : ℕ) : Mono (incl K i) := by
   cases i with
   | zero => exact inferInstanceAs (Mono (kernel.ι (K.d 1 0)))
-  | succ i => exact inferInstanceAs (Mono (𝟙 (K.X (i + 2))))
+  | succ i => infer_instance
 
 lemma incl_d (K : ChainComplex C ℕ) (i : ℕ) : incl K (i + 1) ≫ K.d (i + 2) (i + 1) = (loop K).d (i + 1) i ≫ incl K i := by
-  have h : (loop K).d (i + 1) i = loopD K i := ChainComplex.of_d _ _ _
-  rw [h]
-  exact (loopD_incl K i).symm
+  rw [show (loop K).d (i + 1) i = loopD K i from ChainComplex.of_d _ _ _]
+  cases i with
+  | zero => exact (Category.id_comp _).trans (kernel.lift_ι _ _ _).symm
+  | succ i => exact (Category.id_comp _).trans (Category.comp_id _).symm
 
 lemma shift_d (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) :
     E.shift n (i + 1) ≫ (E.obj (n + 1)).d (i + 2) (i + 1) = (E.obj n).d (i + 1) i ≫ E.shift n i := by
-  rw [OmegaSpectrum.shift, OmegaSpectrum.shift, Category.assoc, incl_d, ← Category.assoc, (E.str n).comm, Category.assoc]
+  unfold OmegaSpectrum.shift
+  rw [Category.assoc, incl_d, ← Category.assoc, (E.str n).comm, Category.assoc]
 
 lemma shift_zero (E : OmegaSpectrum C) (n : ℤ) : E.shift n 0 ≫ (E.obj (n + 1)).d 1 0 = 0 := by
   rw [OmegaSpectrum.shift, Category.assoc]
-  exact (congrArg ((E.str n).f 0 ≫ ·) (kernel.condition ((E.obj (n + 1)).d 1 0))).trans comp_zero
+  exact ((E.str n).f 0 ≫= kernel.condition ((E.obj (n + 1)).d 1 0)).trans comp_zero
 
-lemma cplx_d (E : OmegaSpectrum C) (n : ℤ) : (cplx E).d n (n + 1) = cplxD E n := CochainComplex.of_d (fun n => (E.obj (n + 1)).X 1) (cplxD E) n
+lemma cplx_d (E : OmegaSpectrum C) (n : ℤ) : (cplx E).d n (n + 1) = cplxD E n := CochainComplex.of_d _ (cplxD E) n
 
 lemma Hom_ext {E F : OmegaSpectrum C} {f g : OmegaSpectrum.Hom E F} (h : f.app = g.app) : f = g := by
   cases f
   cases g
   cases h
   rfl
-end Aux356386
 
-namespace Aux356386
-open OMA.S_mo_356386 CategoryTheory Limits
-universe v u
-variable {C : Type u} [Category.{v} C] [Abelian C]
+instance (E : OmegaSpectrum C) (n : ℤ) : IsIso (E.str n) := E.isIso_str n
 
-instance incl_iso (K : ChainComplex C ℕ) (i : ℕ) : IsIso (incl K (i + 1)) := inferInstanceAs (IsIso (𝟙 (K.X (i + 2))))
+instance shift_iso (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : IsIso (E.shift n (i + 1)) := IsIso.comp_isIso
 
-lemma str_iso (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : IsIso ((E.str n).f i) := by
-  have := E.isIso_str n
-  infer_instance
-
-instance shift_iso (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : IsIso (E.shift n (i + 1)) := by
-  have := str_iso E n (i + 1)
-  exact IsIso.comp_isIso
-
-instance shift_mono (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : Mono (E.shift n i) := by
-  have := str_iso E n i
-  exact mono_comp _ _
+instance shift_mono (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : Mono (E.shift n i) := mono_comp _ _
 
 lemma klift (E : OmegaSpectrum C) (n : ℤ) {Z : C} (g : Z ⟶ (E.obj (n + 1)).X 1) (hg : g ≫ (E.obj (n + 1)).d 1 0 = 0) :
     ∃ l : Z ⟶ (E.obj n).X 0, l ≫ E.shift n 0 = g := by
-  have := str_iso E n 0
-  let l0 : Z ⟶ (loop (E.obj (n + 1))).X 0 := kernel.lift ((E.obj (n + 1)).d 1 0) g hg
-  have h0 : l0 ≫ incl (E.obj (n + 1)) 0 = g := kernel.lift_ι _ _ _
+  let l0 : Z ⟶ (loop (E.obj (n + 1))).X 0 := kernel.lift _ g hg
   refine ⟨l0 ≫ inv ((E.str n).f 0), ?_⟩
-  rw [OmegaSpectrum.shift, Category.assoc, IsIso.inv_hom_id_assoc, h0]
+  rw [OmegaSpectrum.shift, Category.assoc, IsIso.inv_hom_id_assoc]
+  exact kernel.lift_ι _ _ _
 
 /-- transport of a family from the integers m + 1 to all integers -/
 def castF {P : ℤ → Type*} (G : ∀ m, P (m + 1)) (n : ℤ) : P n := (sub_add_cancel n 1) ▸ G (n - 1)
@@ -79,14 +63,13 @@ lemma succ_form (n : ℤ) : ∃ m : ℤ, n = m + 1 := ⟨n - 1, by omega⟩
 
 lemma faithful : (toComplex (C := C)).Faithful := by
   refine ⟨fun {E F} f g h => ?_⟩
-  have h1 : ∀ n, (f.app (n + 1)).f 1 = (g.app (n + 1)).f 1 := fun n => congrArg (fun φ => HomologicalComplex.Hom.f φ n) h
   have hs : ∀ i n, (f.app n).f (i + 1) = (g.app n).f (i + 1) := by
     intro i
     induction i with
     | zero =>
       intro n
       obtain ⟨m, rfl⟩ := succ_form n
-      exact h1 m
+      exact HomologicalComplex.congr_hom h m
     | succ i ih =>
       intro n
       obtain ⟨m, rfl⟩ := succ_form n
@@ -105,9 +88,8 @@ variable {E F : OmegaSpectrum C} (φ : cplx E ⟶ cplx F)
 def g1 (n : ℤ) : (E.obj (n + 1)).X 1 ⟶ (F.obj (n + 1)).X 1 := φ.f n
 
 lemma g1_comm (n : ℤ) : g1 φ n ≫ cplxD F n = cplxD E n ≫ g1 φ (n + 1) := by
-  have := φ.comm n (n + 1)
-  rw [cplx_d, cplx_d] at this
-  exact this
+  rw [← cplx_d, ← cplx_d]
+  exact φ.comm n (n + 1)
 
 lemma a0_ex (n : ℤ) : ∃ l : (E.obj n).X 0 ⟶ (F.obj n).X 0, l ≫ F.shift n 0 = E.shift n 0 ≫ g1 φ n := by
   apply klift
@@ -134,9 +116,9 @@ lemma aa_shift (i : ℕ) (n : ℤ) : E.shift n i ≫ aa φ (i + 1) (n + 1) = aa 
     rw [aa_one]
     exact (a0_ex φ n).choose_spec.symm
   | succ i =>
-    have : aa φ (i + 2) (n + 1) = inv (E.shift n (i + 1)) ≫ aa φ (i + 1) n ≫ F.shift n (i + 1) :=
-      castF_spec (P := fun n => (E.obj n).X (i + 2) ⟶ (F.obj n).X (i + 2)) (fun m => inv (E.shift m (i + 1)) ≫ aS φ i m ≫ F.shift m (i + 1)) n
-    rw [this, IsIso.hom_inv_id_assoc]
+    rw [show aa φ (i + 2) (n + 1) = _ from
+      castF_spec (P := fun n => (E.obj n).X (i + 2) ⟶ (F.obj n).X (i + 2)) (fun m => inv (E.shift m (i + 1)) ≫ aS φ i m ≫ F.shift m (i + 1)) n, IsIso.hom_inv_id_assoc]
+    rfl
 
 lemma aa_comm (i : ℕ) : ∀ n, aa φ (i + 1) n ≫ (F.obj n).d (i + 1) i = (E.obj n).d (i + 1) i ≫ aa φ i n := by
   induction i with
@@ -163,12 +145,6 @@ lemma full : (toComplex (C := C)).Full := by
   refine ⟨fun {E F} φ => ⟨lift φ, ?_⟩⟩
   ext n
   exact aa_one φ n
-end Aux356386
-
-namespace Aux356386
-open OMA.S_mo_356386 CategoryTheory Limits
-universe v u
-variable {C : Type u} [Category.{v} C] [Abelian C]
 
 section mkstr
 variable {K L : ChainComplex C ℕ} (c : ∀ i, K.X i ⟶ L.X (i + 1)) (h0 : c 0 ≫ L.d 1 0 = 0) (hc : ∀ i, c (i + 1) ≫ L.d (i + 2) (i + 1) = K.d (i + 1) i ≫ c i)
@@ -189,17 +165,14 @@ noncomputable def mkStr : K ⟶ loop L := ChainComplex.ofHom (strF c h0) (fun i 
 
 lemma mkStr_iso (hi : ∀ i, IsIso (c (i + 1))) (hm : Mono (c 0)) (r : kernel (L.d 1 0) ⟶ K.X 0) (hr : r ≫ c 0 = kernel.ι (L.d 1 0)) : IsIso (mkStr c h0 hc) := by
   have : ∀ i, IsIso ((mkStr c h0 hc).f i) := by
-    intro i
-    cases i with
-    | succ i => exact hi i
-    | zero =>
-      let r' : (loop L).X 0 ⟶ K.X 0 := r
+    rintro (_ | i)
+    · let r' : (loop L).X 0 ⟶ K.X 0 := r
       have hr' : r' ≫ c 0 = incl L 0 := hr
-      have h1 : strF c h0 0 ≫ incl L 0 = c 0 := strF_incl c h0 0
       change IsIso (strF c h0 0)
       refine ⟨r', ?_, ?_⟩
-      · rw [← cancel_mono (c 0), Category.assoc, hr', h1, Category.id_comp]
-      · rw [← cancel_mono (incl L 0), Category.assoc, h1, hr', Category.id_comp]
+      · rw [← cancel_mono (c 0), Category.assoc, hr', strF_incl, Category.id_comp]
+      · rw [← cancel_mono (incl L 0), Category.assoc, strF_incl, hr', Category.id_comp]
+    · exact hi i
   exact HomologicalComplex.Hom.isIso_of_components _
 end mkstr
 
@@ -219,8 +192,6 @@ noncomputable def tD (n : ℤ) : ∀ i : ℕ, tX K n (i + 1) ⟶ tX K n i
 /-- inclusion in the complex -/
 noncomputable def tI (n : ℤ) : tX K n 0 ⟶ K.X n := kernel.ι (K.d n (n + 1))
 
-lemma tI_d (n : ℤ) : tI K n ≫ K.d n (n + 1) = 0 := kernel.condition _
-
 lemma tD_I (n : ℤ) : tD K n 0 ≫ tI K n = K.d (n - (((0 : ℕ) : ℤ) + 1)) n := kernel.lift_ι _ _ _
 
 instance (n : ℤ) : Mono (tI K n) := inferInstanceAs (Mono (kernel.ι (K.d n (n + 1))))
@@ -236,20 +207,21 @@ noncomputable def tr (n : ℤ) : ChainComplex C ℕ := ChainComplex.of (tX K n) 
 lemma tr_d (n : ℤ) (i : ℕ) : (tr K n).d (i + 1) i = tD K n i := ChainComplex.of_d (tX K n) (tD K n) i
 
 lemma dtI (n b : ℤ) (h : n = b) : tD K n 0 ≫ tI K n ≫ (K.XIsoOfEq h).hom = K.d (n - (((0 : ℕ) : ℤ) + 1)) b :=
-  (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (K.XIsoOfEq h).hom) (tD_I K n)).trans (HomologicalComplex.d_comp_XIsoOfEq_hom K h _))
+  (Category.assoc _ _ _).symm.trans ((tD_I K n =≫ (K.XIsoOfEq h).hom).trans (HomologicalComplex.d_comp_XIsoOfEq_hom K h _))
 
 lemma dtI2 (n b b' : ℤ) (h : n = b) (h' : b = b') : (tD K n 0 ≫ tI K n ≫ (K.XIsoOfEq h).hom) ≫ (K.XIsoOfEq h').hom = K.d (n - (((0 : ℕ) : ℤ) + 1)) b' :=
-  (congrArg (· ≫ (K.XIsoOfEq h').hom) (dtI K n b h)).trans (HomologicalComplex.d_comp_XIsoOfEq_hom K h' _)
+  (dtI K n b h =≫ (K.XIsoOfEq h').hom).trans (HomologicalComplex.d_comp_XIsoOfEq_hom K h' _)
 
 /-- shift maps of the truncations -/
 noncomputable def tc (n : ℤ) : ∀ i : ℕ, tX K n i ⟶ tX K (n + 1) (i + 1)
-  | 0 => tI K n ≫ (K.XIsoOfEq (by push_cast; ring : n = n + 1 - (((0 : ℕ) : ℤ) + 1))).hom
-  | i + 1 => (K.XIsoOfEq (by push_cast; ring : n - ((i : ℤ) + 1) = n + 1 - (((i + 1 : ℕ) : ℤ) + 1))).hom
+  | 0 => tI K n ≫ (K.XIsoOfEq (by omega : n = n + 1 - (((0 : ℕ) : ℤ) + 1))).hom
+  | i + 1 => (K.XIsoOfEq (by omega : n - ((i : ℤ) + 1) = n + 1 - (((i + 1 : ℕ) : ℤ) + 1))).hom
 
 lemma tc_zero (n : ℤ) : tc K n 0 ≫ tD K (n + 1) 0 = 0 := by
   rw [← cancel_mono (tI K (n + 1)), Category.assoc, tD_I, zero_comp]
   change (tI K n ≫ (K.XIsoOfEq _).hom) ≫ _ = 0
-  rw [Category.assoc, HomologicalComplex.XIsoOfEq_hom_comp_d, tI_d]
+  rw [Category.assoc, HomologicalComplex.XIsoOfEq_hom_comp_d]
+  exact kernel.condition _
 
 lemma tc_comm (n : ℤ) (i : ℕ) : tc K n (i + 1) ≫ tD K (n + 1) (i + 1) = tD K n i ≫ tc K n i := by
   cases i with
@@ -273,10 +245,10 @@ lemma tc'_comm (n : ℤ) (i : ℕ) : tc' K n (i + 1) ≫ (tr K (n + 1)).d (i + 2
 
 lemma tc_ker (n : ℤ) {Z : C} (g : Z ⟶ tX K (n + 1) 1) (hg : g ≫ tD K (n + 1) 0 = 0) : ∃ r : Z ⟶ tX K n 0, r ≫ tc K n 0 = g := by
   let g' : Z ⟶ K.X (n + 1 - (((0 : ℕ) : ℤ) + 1)) := g
-  let q := K.XIsoOfEq (by push_cast; ring : n = n + 1 - (((0 : ℕ) : ℤ) + 1))
+  let q := K.XIsoOfEq (by omega : n = n + 1 - (((0 : ℕ) : ℤ) + 1))
   have h1 : g' ≫ K.d (n + 1 - (((0 : ℕ) : ℤ) + 1)) (n + 1) = 0 := by
     rw [← tD_I]
-    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ tI K (n + 1)) hg).trans zero_comp)
+    exact (Category.assoc _ _ _).symm.trans ((hg =≫ tI K (n + 1)).trans zero_comp)
   have h2 : (g' ≫ q.inv) ≫ K.d n (n + 1) = 0 := by
     rw [Category.assoc, HomologicalComplex.XIsoOfEq_inv_comp_d, h1]
   let r : Z ⟶ tX K n 0 := kernel.lift (K.d n (n + 1)) (g' ≫ q.inv) h2
@@ -287,13 +259,13 @@ lemma tc_ker (n : ℤ) {Z : C} (g : Z ⟶ tX K (n + 1) 1) (hg : g ≫ tD K (n + 
 
 /-- the spectrum of truncations -/
 noncomputable def spec : OmegaSpectrum C where
-  obj n := tr K n
+  obj := tr K
   str n := mkStr (tc' K n) (tc'_zero K n) (tc'_comm K n)
   isIso_str n := by
     have hk : kernel.ι ((tr K (n + 1)).d 1 0) ≫ tD K (n + 1) 0 = 0 := by
       rw [← tr_d]
       exact kernel.condition _
-    obtain ⟨r, hr⟩ := tc_ker K n (kernel.ι ((tr K (n + 1)).d 1 0)) hk
+    obtain ⟨r, hr⟩ := tc_ker K n _ hk
     refine mkStr_iso _ _ _ (fun i => ?_) ?_ r hr
     · change IsIso (K.XIsoOfEq _).hom
       infer_instance
@@ -304,10 +276,9 @@ lemma spec_shift (n : ℤ) (i : ℕ) : (spec K).shift n i = tc K n i := strF_inc
 
 /-- the isomorphism with the original complex -/
 noncomputable def specIso : cplx (spec K) ≅ K :=
-  HomologicalComplex.Hom.isoOfComponents (fun n => K.XIsoOfEq (by push_cast; ring : n + 1 - (((0 : ℕ) : ℤ) + 1) = n)) (by
+  HomologicalComplex.Hom.isoOfComponents (fun n => K.XIsoOfEq (by omega : n + 1 - (((0 : ℕ) : ℤ) + 1) = n)) (by
     rintro n _ rfl
     rw [cplx_d, cplxD, spec_shift]
-    have h : (spec K).obj (n + 1) = tr K (n + 1) := rfl
     have hd : ((spec K).obj (n + 1)).d 1 0 = tD K (n + 1) 0 := tr_d K (n + 1) 0
     rw [hd]
     change _ ≫ _ = (tD K (n + 1) 0 ≫ tI K (n + 1) ≫ (K.XIsoOfEq _).hom) ≫ (K.XIsoOfEq _).hom
@@ -315,104 +286,47 @@ noncomputable def specIso : cplx (spec K) ≅ K :=
 end ess
 
 lemma essSurj : (toComplex (C := C)).EssSurj := ⟨fun K => ⟨spec K, ⟨specIso K⟩⟩⟩
-end Aux356386
 
-namespace Aux356386
-open OMA.S_mo_356386 CategoryTheory Limits
-universe v u
-variable {C : Type u} [Category.{v} C] [Abelian C]
-
-instance shift_iso' (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : IsIso (E.shift n (i + 1)) := by
-  have := E.isIso_str n
-  have : IsIso (incl (E.obj (n + 1)) (i + 1)) := inferInstanceAs (IsIso (𝟙 ((E.obj (n + 1)).X (i + 2))))
-  exact IsIso.comp_isIso
-
-instance shift_mono' (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : Mono (E.shift n i) := by
-  have := E.isIso_str n
-  exact mono_comp _ _
-
-lemma hom_coker (S : ShortComplex C) {K : C} (i : K ⟶ S.X₂) [Mono i] (wi : i ≫ S.g = 0) (hl : ∀ {Z : C} (g : Z ⟶ S.X₂), g ≫ S.g = 0 → ∃ l : Z ⟶ K, l ≫ i = g)
-    (f' : S.X₁ ⟶ K) (hf : f' ≫ i = S.f) : Nonempty (S.homology ≅ cokernel f') := by
-  let hi : IsLimit (KernelFork.ofι i wi) := KernelFork.IsLimit.ofι i wi (fun g hg => (hl g hg).choose) (fun g hg => (hl g hg).choose_spec)
-    (fun g hg m hm => by rw [← cancel_mono i, hm, (hl g hg).choose_spec])
+noncomputable def hom_coker (S : ShortComplex C) {K : C} (i : K ⟶ S.X₂) (_ : Mono i) (wi : i ≫ S.g = 0) (hl : ∀ {Z : C} (g : Z ⟶ S.X₂), g ≫ S.g = 0 → ∃ l : Z ⟶ K, l ≫ i = g)
+    (f' : S.X₁ ⟶ K) (hf : f' ≫ i = S.f) : S.homology ≅ cokernel f' :=
+  let hi := KernelFork.IsLimit.ofι' i wi (fun g hg => ⟨_, (hl g hg).choose_spec⟩)
   have e : hi.lift (KernelFork.ofι S.f S.zero) = f' := by
     rw [← cancel_mono i, hf]
-    exact hi.fac (KernelFork.ofι S.f S.zero) WalkingParallelPair.zero
-  let h : S.LeftHomologyData :=
-    { K := K
-      H := cokernel f'
-      i := i
-      π := cokernel.π f'
-      wi := wi
-      hi := hi
-      wπ := by rw [e, cokernel.condition]
-      hπ := CokernelCofork.IsColimit.ofπ _ _ (fun g hg => cokernel.desc f' g (by rw [← e]; exact hg)) (fun g hg => cokernel.π_desc _ _ _)
-        (fun g hg m hm => by rw [← cancel_epi (cokernel.π f'), hm, cokernel.π_desc]) }
-  exact ⟨h.homologyIso⟩
+    exact hi.fac _ .zero
+  ShortComplex.LeftHomologyData.homologyIso ⟨K, _, i, cokernel.π f', wi, hi, by rw [e, cokernel.condition],
+    CokernelCofork.IsColimit.ofπ' _ _ fun g hg => ⟨cokernel.desc f' g (by rw [← e]; exact hg), cokernel.π_desc _ _ _⟩⟩
 
-lemma klift' (E : OmegaSpectrum C) (n : ℤ) {Z : C} (g : Z ⟶ (E.obj (n + 1)).X 1) (hg : g ≫ (E.obj (n + 1)).d 1 0 = 0) :
-    ∃ l : Z ⟶ (E.obj n).X 0, l ≫ E.shift n 0 = g := by
-  have := E.isIso_str n
-  let l0 : Z ⟶ (loop (E.obj (n + 1))).X 0 := kernel.lift ((E.obj (n + 1)).d 1 0) g hg
-  have h0 : l0 ≫ incl (E.obj (n + 1)) 0 = g := kernel.lift_ι _ _ _
-  refine ⟨l0 ≫ inv ((E.str n).f 0), ?_⟩
-  rw [OmegaSpectrum.shift, Category.assoc, IsIso.inv_hom_id_assoc, h0]
-
-lemma chain_zero (K : ChainComplex C ℕ) : Nonempty (K.homology 0 ≅ cokernel (K.d 1 0)) := by
-  have hm : Mono (𝟙 (K.X 0)) := inferInstance
-  obtain ⟨e⟩ := @hom_coker C _ _ (K.sc' 1 0 0) (K.X 0) (𝟙 (K.X 0)) hm (by
-    change 𝟙 _ ≫ K.d 0 0 = 0
-    rw [K.shape 0 0 (by simp), comp_zero]) (fun g _ => ⟨g, Category.comp_id _⟩) (K.d 1 0) (Category.comp_id _)
-  exact ⟨K.homologyIsoSc' 1 0 0 (by simp) (by simp) ≪≫ e⟩
+noncomputable def chain_zero (K : ChainComplex C ℕ) : K.homology 0 ≅ cokernel (K.d 1 0) :=
+  K.isoHomologyι₀ ≪≫ (K.opcyclesIsCokernel 1 0 (by simp)).coconePointUniqueUpToIso (colimit.isColimit _)
 
 lemma cplx_homology (E : OmegaSpectrum C) (n : ℤ) : Nonempty ((cplx E).homology n ≅ (E.obj n).homology 0) := by
-  obtain ⟨m, rfl⟩ : ∃ m : ℤ, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ := succ_form n
   have hg : ((cplx E).sc' m (m + 1) (m + 1 + 1)).g = cplxD E (m + 1) := cplx_d E (m + 1)
-  have hf : ((cplx E).sc' m (m + 1) (m + 1 + 1)).f = cplxD E m := cplx_d E m
-  have hm : Mono (E.shift (m + 1) 0) := inferInstance
-  obtain ⟨e⟩ := @hom_coker C _ _ ((cplx E).sc' m (m + 1) (m + 1 + 1)) ((E.obj (m + 1)).X 0) (E.shift (m + 1) 0) hm (by
+  exact ⟨(cplx E).homologyIsoSc' m (m + 1) (m + 1 + 1) (by simp) (by simp) ≪≫ hom_coker ((cplx E).sc' m (m + 1) (m + 1 + 1)) (E.shift (m + 1) 0) (shift_mono _ _ _) (by
       rw [hg]
-      have : E.shift (m + 1) 0 ≫ cplxD E (m + 1) = 0 := by
-        rw [cplxD, ← Category.assoc, shift_zero E, zero_comp]
-      exact this) (fun {Z} g h => by
+      show E.shift (m + 1) 0 ≫ cplxD E (m + 1) = 0
+      rw [cplxD, ← Category.assoc, shift_zero E, zero_comp]) (fun g h => by
       rw [hg] at h
-      let g' : Z ⟶ (E.obj (m + 1 + 1)).X 1 := g
-      have h' : g' ≫ cplxD E (m + 1) = 0 := h
-      rw [cplxD, ← Category.assoc] at h'
-      exact klift' E (m + 1) g' (zero_of_comp_mono (E.shift (m + 1 + 1) 0) h')) ((E.obj (m + 1)).d 1 0) hf.symm
-  obtain ⟨e'⟩ := chain_zero (E.obj (m + 1))
-  exact ⟨(cplx E).homologyIsoSc' m (m + 1) (m + 1 + 1) (by simp) (by simp) ≪≫ e ≪≫ e'.symm⟩
+      exact klift E (m + 1) g (zero_of_comp_mono (E.shift _ 0) ((Category.assoc _ _ _).trans h))) ((E.obj (m + 1)).d 1 0) (cplx_d E m).symm ≪≫ (chain_zero _).symm⟩
 
 lemma loop_homology (E : OmegaSpectrum C) (n : ℤ) (i : ℕ) : Nonempty ((E.obj n).homology i ≅ (E.obj (n + 1)).homology (i + 1)) := by
   cases i with
   | zero =>
-    obtain ⟨e'⟩ := chain_zero (E.obj n)
-    have hm : Mono (E.shift n 0) := inferInstance
-    have hs : IsIso (E.shift n 1) := shift_iso' E n 0
-    obtain ⟨s, hs1, hs2⟩ : ∃ s : (E.obj (n + 1)).X 2 ⟶ (E.obj n).X 1, E.shift n 1 ≫ s = 𝟙 _ ∧ s ≫ E.shift n 1 = 𝟙 _ := hs.out
-    have hs3 : IsIso s := ⟨E.shift n 1, hs2, hs1⟩
-    obtain ⟨e⟩ := @hom_coker C _ _ ((E.obj (n + 1)).sc' 2 1 0) ((E.obj n).X 0) (E.shift n 0) hm (shift_zero E n) (fun g h => klift' E n g h)
-      (s ≫ (E.obj n).d 1 0) (by
-        have h : (s ≫ (E.obj n).d 1 0) ≫ E.shift n 0 = (E.obj (n + 1)).d 2 1 := by
-          rw [Category.assoc, ← shift_d E, ← Category.assoc, hs2, Category.id_comp]
-        exact h)
-    exact ⟨e' ≪≫ (cokernelEpiComp s ((E.obj n).d 1 0)).symm ≪≫ e.symm ≪≫ ((E.obj (n + 1)).homologyIsoSc' 2 1 0 (by simp) (by simp)).symm⟩
+    exact ⟨chain_zero (E.obj n) ≪≫ (cokernelEpiComp (inv (E.shift n 1)) ((E.obj n).d 1 0)).symm ≪≫
+      (hom_coker ((E.obj (n + 1)).sc' 2 1 0) (E.shift n 0) (shift_mono _ _ _) (shift_zero E n) (klift E n) _
+      (show (inv (E.shift n 1) ≫ (E.obj n).d 1 0) ≫ E.shift n 0 = (E.obj (n + 1)).d 2 1 by rw [Category.assoc, ← shift_d E, IsIso.inv_hom_id_assoc])).symm ≪≫
+      ((E.obj (n + 1)).homologyIsoSc' 2 1 0 (by simp) (by simp)).symm⟩
   | succ i =>
     let φ : (E.obj n).sc' (i + 2) (i + 1) i ⟶ (E.obj (n + 1)).sc' (i + 3) (i + 2) (i + 1) :=
-      { τ₁ := E.shift n (i + 2)
-        τ₂ := E.shift n (i + 1)
-        τ₃ := E.shift n i
-        comm₁₂ := shift_d E n (i + 1)
-        comm₂₃ := shift_d E n i }
-    have h1 : Epi φ.τ₁ := inferInstanceAs (Epi (E.shift n (i + 1 + 1)))
-    have h2 : IsIso φ.τ₂ := inferInstanceAs (IsIso (E.shift n (i + 1)))
-    have h3 : Mono φ.τ₃ := inferInstanceAs (Mono (E.shift n i))
-    have h4 := ShortComplex.quasiIso_of_epi_of_isIso_of_mono φ
-    have h5 : IsIso (ShortComplex.homologyMap φ) := h4.isIso'
+      ⟨E.shift n (i + 2), E.shift n (i + 1), E.shift n i, shift_d E n (i + 1), shift_d E n i⟩
+    have : Epi φ.τ₁ := inferInstanceAs (Epi (E.shift n (i + 1 + 1)))
+    have : IsIso φ.τ₂ := inferInstanceAs (IsIso (E.shift n (i + 1)))
+    have : Mono φ.τ₃ := inferInstanceAs (Mono (E.shift n i))
+    have := (ShortComplex.quasiIso_of_epi_of_isIso_of_mono φ).isIso'
     exact ⟨(E.obj n).homologyIsoSc' (i + 2) (i + 1) i (by simp) (by simp) ≪≫ asIso (ShortComplex.homologyMap φ) ≪≫
       ((E.obj (n + 1)).homologyIsoSc' (i + 3) (i + 2) (i + 1) (by simp) (by simp)).symm⟩
 end Aux356386
 
 open OMA.S_mo_356386 Aux356386 CategoryTheory in
 theorem OMA.solution : type_of% @OMA.S_mo_356386.main :=
-  fun C _ _ => ⟨{ faithful := faithful, full := full, essSurj := essSurj }, cplx_homology, loop_homology⟩
+  fun C _ _ => ⟨⟨faithful, full, essSurj⟩, cplx_homology, loop_homology⟩
