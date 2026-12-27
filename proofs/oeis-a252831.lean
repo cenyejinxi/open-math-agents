@@ -1,580 +1,365 @@
 import OMAStatements.S_oeis_a252831
 
-namespace OMA.S_oeis_a252831
 
-open PowerSeries
+/-!
+A252831: arrays with n rows of width 3 that start with 0 and increase by 0 or 1 with every step right, down or diagonally
+down-right. So the value at (i, j) is at most max i j, and here at least max i j - 2. A row is described by its
+distances to max i j, the digits of a number t in base 3 (g, d, K). F n t counts the arrays that end in the row t
+(card_E); the rows before a given row are chosen digit by digit (z). From row 4 on nothing depends on the row number
+(F_st), so the recurrence for F only needs a check at one place (rec), and the claims follow by summing over t.
 
-/-- The conditions of the entry on one row v with row index i. -/
-def RA (i : ℕ) (v : Fin 3 → ℕ) : Prop :=
-  (∀ j : Fin 3, i = 0 → j.val = 0 → v j = 0) ∧
-  (∀ j : Fin 3, max i j.val ≤ v j + 2 ∧ v j ≤ max i j.val + 2) ∧
-  (∀ j j' : Fin 3, j'.val = j.val + 1 → step01 (v j) (v j'))
+It replaces a longer proof of the same statement in this repository. Apache License 2.0.
+-/
 
-/-- The conditions of the entry between a row u and the row v below it. -/
-def RB (u v : Fin 3 → ℕ) : Prop :=
-  (∀ j : Fin 3, step01 (u j) (v j)) ∧
-  (∀ j j' : Fin 3, j'.val = j.val + 1 → step01 (u j) (v j'))
+open OMA.S_oeis_a252831 PowerSeries
 
-theorem good_iff (n : ℕ) (x : Fin n → Fin 3 → ℕ) :
-    good n x ↔ (∀ i : Fin n, RA i.val (x i)) ∧
-      ∀ i i' : Fin n, i'.val = i.val + 1 → RB (x i) (x i') := by
+private instance (u v : ℕ) : Decidable (step01 u v) := by
+  unfold step01
+  infer_instance
+
+/-- Digit j of s in base 3. A number s stands for a row: the value in column j is digit j below its largest value max n j. -/
+private def g (s j : ℕ) : ℕ := s / 3 ^ j % 3
+
+/-- Row n with the code t. -/
+private def d (n t j : ℕ) : ℕ := max n j - g t j
+
+/-- The code t gives a permitted row n. -/
+private def K (n t : ℕ) : Prop := ∀ j < 3, g t j ≤ max n j ∧ (j + 1 < 3 → step01 (d n t j) (d n t (j + 1)))
+
+/-- The same as a row. -/
+private abbrev r (n t : ℕ) (j : Fin 3) : ℕ := d n t j
+
+/-- Digit e in column j of row n fits row n + 1 with the code t. -/
+private def Q (n t j e : ℕ) : Prop := step01 (max n j - e) (d (n + 1) t j) ∧ (j + 1 < 3 → step01 (max n j - e) (d (n + 1) t (j + 1)))
+
+private instance (n t : ℕ) : Decidable (K n t) := by
+  unfold K
+  infer_instance
+
+private instance (n t j e : ℕ) : Decidable (Q n t j e) := by
+  unfold Q
+  infer_instance
+
+private instance (n t s : ℕ) : Decidable (∀ j < 3, Q n t j (g s j)) := Nat.decidableBallLT _ _
+
+/-- Sum of f (3 ^ k * u + s) over the k-digit numbers s whose digits satisfy c. -/
+private noncomputable def z (c : ℕ → ℕ → Prop) [∀ j e, Decidable (c j e)] (f : ℕ → ℕ) (k : ℕ) : ℕ → ℕ :=
+  k.rec f fun k h u => Nat.rec 0 (fun e a => Nat.add a (if c k e then h (Nat.add (Nat.mul 3 u) e) else 0)) 3
+
+private theorem z_eq (c : ℕ → ℕ → Prop) [∀ j e, Decidable (c j e)] (f : ℕ → ℕ) (k u : ℕ) :
+    z c f k u = ∑ s ∈ Finset.range (3 ^ k), if ∀ j < k, c j (g s j) then f (3 ^ k * u + s) else 0 := by
+  induction k generalizing u with
+  | zero => simp [z]
+  | succ k ih =>
+    have h1 (m : ℕ) (h : ℕ → ℕ) : Nat.rec 0 (fun e a => Nat.add a (h e)) m = ∑ e ∈ Finset.range m, h e := by
+      induction m with
+      | zero => rfl
+      | succ m ih => rw [Finset.sum_range_succ, ← ih]; rfl
+    have h2 (m : ℕ) (h : ℕ → ℕ) : ∑ s ∈ Finset.range (3 ^ k * m), h s = ∑ e ∈ Finset.range m, ∑ s ∈ Finset.range (3 ^ k), h (3 ^ k * e + s) := by
+      induction m with
+      | zero => simp
+      | succ m ih => rw [Finset.sum_range_succ, ← ih, Nat.mul_succ, Finset.sum_range_add]
+    rw [show z c f (k + 1) u = _ from h1 3 fun e => if c k e then z c f k (3 * u + e) else 0, pow_succ, h2]
+    refine Finset.sum_congr rfl fun e he => ?_
+    have he := Finset.mem_range.1 he
+    have p : 0 < 3 ^ k := by positivity
+    have h3 (s) (hs : s ∈ Finset.range (3 ^ k)) : (if ∀ j < k + 1, c j (g (3 ^ k * e + s) j) then f (3 ^ k * 3 * u + (3 ^ k * e + s)) else 0) =
+        if c k e then if ∀ j < k, c j (g s j) then f (3 ^ k * (3 * u + e) + s) else 0 else 0 := by
+      have hs := Finset.mem_range.1 hs
+      have g1 : g (3 ^ k * e + s) k = e := by rw [g, Nat.mul_add_div p, Nat.div_eq_of_lt hs, add_zero, Nat.mod_eq_of_lt he]
+      have g2 (j) (hj : j < k) : g (3 ^ k * e + s) j = g s j := by
+        obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_lt hj
+        rw [g, g, show 3 ^ (j + i + 1) * e + s = 3 ^ j * (3 * (3 ^ i * e)) + s by ring, Nat.mul_add_div (by positivity), Nat.mul_add_mod]
+      have : (∀ j < k, c j (g (3 ^ k * e + s) j)) ↔ ∀ j < k, c j (g s j) := forall₂_congr fun j hj => by rw [g2 j hj]
+      rw [show 3 ^ k * 3 * u + (3 ^ k * e + s) = 3 ^ k * (3 * u + e) + s by ring]
+      simp only [Nat.forall_lt_succ_right, g1, this]
+      by_cases o : c k e <;> simp [o]
+    rw [Finset.sum_congr rfl h3, ih]
+    split_ifs <;> simp
+
+/-- The number of arrays with rows 0, ..., n that end in the row with the code t. -/
+private noncomputable def F (n : ℕ) : ℕ → ℕ :=
+  n.rec (fun t => if K 0 t then 1 else 0) fun n f t => if K (n + 1) t then z (Q n t) f 3 0 else 0
+
+private theorem F_succ (n t : ℕ) : F (n + 1) t =
+    if K (n + 1) t then ∑ s ∈ Finset.range (3 ^ 3), if ∀ j < 3, Q n t j (g s j) then F n s else 0 else 0 := by
+  change (if K (n + 1) t then z (Q n t) (F n) 3 0 else 0) = _
+  simp only [z_eq, mul_zero, zero_add]
+
+private theorem dig (s j : ℕ) (hs : s < 3 ^ 3) (hj : j < 3) : (finFunctionFinEquiv.symm (⟨s, hs⟩ : Fin (3 ^ 3)) ⟨j, hj⟩ : ℕ) = g s j :=
+  finFunctionFinEquiv_symm_apply_val _ _
+
+private theorem ext {n s t : ℕ} (hs : s < 3 ^ 3) (ht : t < 3 ^ 3) (ks : K n s) (kt : K n t)
+    (h : r n s = r n t) : s = t := by
+  refine congrArg Fin.val (finFunctionFinEquiv.symm.injective (a₁ := ⟨s, hs⟩) (a₂ := ⟨t, ht⟩) (funext fun j => Fin.ext ?_))
+  have := congrFun h j
+  have := (ks j j.2).1
+  have := (kt j j.2).1
+  rw [dig, dig]
+  simp only [d] at *
+  omega
+
+/-- A permitted row n. -/
+private def P (n : ℕ) (y : Fin 3 → ℕ) : Prop :=
+  (∀ j, y j ≤ max n j.val ∧ max n j.val ≤ y j + 2) ∧ ∀ j j' : Fin 3, j'.val = j.val + 1 → step01 (y j) (y j')
+
+private theorem P_iff (n : ℕ) (y : Fin 3 → ℕ) : P n y ↔ ∃ t < 3 ^ 3, K n t ∧ r n t = y := by
   constructor
-  · rintro ⟨h1, h2, h3, h4, h5⟩
-    exact ⟨fun i => ⟨fun j hi hj => h1 i j hi hj, fun j => h2 i j, fun j j' hj => h3 i j j' hj⟩,
-      fun i i' hi => ⟨fun j => h4 i i' j hi, fun j j' hj => h5 i i' j j' hi hj⟩⟩
-  · rintro ⟨hA, hB⟩
-    exact ⟨fun i j hi hj => (hA i).1 j hi hj, fun i j => (hA i).2.1 j,
-      fun i j j' hj => (hA i).2.2 j j' hj, fun i i' j hi => (hB i i' hi).1 j,
-      fun i i' j j' hi hj => (hB i i' hi).2 j j' hj⟩
-
-/-- The steps from the upper left 0 keep every value at most its king-move distance. -/
-theorem le_dist {n : ℕ} {x : Fin n → Fin 3 → ℕ} (h : good n x) :
-    ∀ s, ∀ (i : Fin n) (j : Fin 3), i.val + j.val = s → x i j ≤ max i.val j.val := by
-  obtain ⟨h1, -, h3, h4, h5⟩ := h
-  intro s
-  induction s using Nat.strong_induction_on with
-  | _ s ih =>
-    intro i j hs
-    have hi0 := i.isLt
-    have hj0 := j.isLt
-    by_cases hi : i.val = 0 <;> by_cases hj : j.val = 0
-    · rw [h1 i j hi hj]
-      exact Nat.zero_le _
-    · have e := h3 i ⟨j.val - 1, by omega⟩ j (by simp only; omega)
-      have p := ih (i.val + (j.val - 1)) (by omega) i ⟨j.val - 1, by omega⟩ rfl
-      simp only [step01] at e
-      simp only at p
+  · intro h
+    have l (j) : max n j.val - y j < 3 := by have := h.1 j; omega
+    let t := finFunctionFinEquiv fun j => (⟨_, l j⟩ : Fin 3)
+    have e (j : ℕ) (hj : j < 3) : g t j = max n j - y ⟨j, hj⟩ := by
+      rw [← dig t j t.2 hj]
+      exact congrArg Fin.val (congrFun (finFunctionFinEquiv.symm_apply_apply _) _)
+    have f (j : ℕ) (hj : j < 3) : d n t j = y ⟨j, hj⟩ := by
+      have : _ ≤ max n j := (h.1 ⟨j, hj⟩).1
+      rw [d, e j hj]
       omega
-    · have e := h4 ⟨i.val - 1, by omega⟩ i j (by simp only; omega)
-      have p := ih ((i.val - 1) + j.val) (by omega) ⟨i.val - 1, by omega⟩ j rfl
-      simp only [step01] at e
-      simp only at p
+    refine ⟨t, t.2, fun j hj => ⟨by rw [e j hj]; omega, fun hj' => ?_⟩, funext fun j => f j j.2⟩
+    rw [f j hj, f _ hj']
+    exact h.2 _ _ rfl
+  · rintro ⟨t, -, h, rfl⟩
+    refine ⟨fun j => ?_, fun j j' e => ?_⟩
+    · have := (h j j.2).1
+      have : g t j < 3 := Nat.mod_lt _ (by norm_num)
+      simp only [d]
       omega
-    · have e := h5 ⟨i.val - 1, by omega⟩ i ⟨j.val - 1, by omega⟩ j (by simp only; omega)
-        (by simp only; omega)
-      have p := ih ((i.val - 1) + (j.val - 1)) (by omega) ⟨i.val - 1, by omega⟩ ⟨j.val - 1, by omega⟩ rfl
-      simp only [step01] at e
-      simp only at p
-      omega
+    · have := (h j j.2).2 (by omega)
+      rwa [← e] at this
 
-/-- The conditions on a row r of deficits (its values are max i j - r j) at a row index i, with
-c = min i 2: every deficit is at most max i j, and every step right changes the value by 0 or 1. -/
-def ZA (c : ℕ) (r : Fin 3 → Fin 3) : Bool :=
-  decide ((∀ j : Fin 3, (r j : ℕ) ≤ max c j.val) ∧
-    ∀ j j' : Fin 3, j'.val = j.val + 1 →
-      ((r j' : ℕ) = r j + (if c ≤ j.val then 1 else 0) ∨
-        (r j' : ℕ) + 1 = r j + (if c ≤ j.val then 1 else 0)))
+/-- Two consecutive rows that fit. -/
+private def V (y y' : Fin 3 → ℕ) : Prop := ∀ j j' : Fin 3, j'.val = j.val ∨ j'.val = j.val + 1 → step01 (y j) (y' j')
 
-/-- The conditions between a row p of deficits at a row index i, with c = min i 2, and the row
-r of deficits below it: every step down or diagonally down-right changes the value by 0 or 1. -/
-def ZB (c : ℕ) (p r : Fin 3 → Fin 3) : Bool :=
-  decide ((∀ j : Fin 3, (r j : ℕ) = p j + (if j.val ≤ c then 1 else 0) ∨
-      (r j : ℕ) + 1 = p j + (if j.val ≤ c then 1 else 0)) ∧
-    ∀ j j' : Fin 3, j'.val = j.val + 1 → ((r j' : ℕ) = p j ∨ (r j' : ℕ) = p j + 1))
+private theorem V_iff (n s t : ℕ) : V (r n s) (r (n + 1) t) ↔ ∀ j < 3, Q n t j (g s j) :=
+  ⟨fun h j hj => ⟨h ⟨j, hj⟩ ⟨j, hj⟩ (.inl rfl), fun hj' => h ⟨j, hj⟩ ⟨j + 1, hj'⟩ (.inr rfl)⟩, fun h j j' e => by
+    have := h j j.2
+    rcases e with e | e
+    · obtain rfl := Fin.ext e
+      exact this.1
+    · have := this.2 (by omega)
+      rwa [← e] at this⟩
 
-/-- The values of a row r of deficits at row index i. -/
-def vals (i : ℕ) (r : Fin 3 → Fin 3) : Fin 3 → ℕ := fun j => max i j.val - r j
+/-- The arrays counted by F. -/
+private noncomputable def E : (n : ℕ) → ℕ → Finset (Fin (n + 1) → Fin 3 → ℕ)
+  | 0, t => if K 0 t then {fun _ => r 0 t} else ∅
+  | n + 1, t => if K (n + 1) t then ((Finset.range (3 ^ 3)).filter fun s => ∀ j < 3, Q n t j (g s j)).biUnion fun s =>
+      (E n s).image fun x => (Fin.snoc x (r (n + 1) t) : Fin (n + 2) → Fin 3 → ℕ) else ∅
 
-theorem rowA (i : ℕ) (r : Fin 3 → Fin 3) :
-    (RA i (vals i r) ∧ ∀ j : Fin 3, (r j : ℕ) ≤ max i j.val) ↔ ZA (min i 2) r = true := by
-  simp only [RA, ZA, vals, step01, decide_eq_true_eq]
+private theorem mem (n t : ℕ) (x : Fin (n + 1) → Fin 3 → ℕ) (ht : t < 3 ^ 3) : x ∈ E n t ↔ K n t ∧ x (Fin.last n) = r n t ∧
+    (∀ k, P k.val (x k)) ∧ ∀ k : Fin n, V (x k.castSucc) (x k.succ) := by
+  induction n generalizing t with
+  | zero =>
+    rw [E]
+    split_ifs with h
+    · rw [Finset.mem_singleton]
+      constructor
+      · rintro rfl
+        exact ⟨h, rfl, fun k => (P_iff _ _).2 ⟨t, ht, by rwa [show k.val = 0 by omega], by simp only [show k.val = 0 by omega]⟩, fun k => k.elim0⟩
+      · exact fun g => funext fun k => by rw [← g.2.1, show k = Fin.last 0 from Fin.ext (by rw [Fin.val_last]; omega)]
+    · simp [h]
+  | succ n ih =>
+    rw [E]
+    split_ifs with h
+    · simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_range, Finset.mem_image]
+      constructor
+      · rintro ⟨s, ⟨hs, c⟩, y, hy, rfl⟩
+        obtain ⟨-, l, p, v⟩ := (ih s y hs).1 hy
+        refine ⟨h, Fin.snoc_last _ _, Fin.forall_fin_succ'.2 ⟨fun k => ?_, ?_⟩, Fin.forall_fin_succ'.2 ⟨fun k => ?_, ?_⟩⟩
+        · rw [Fin.snoc_castSucc]
+          exact p k
+        · rw [Fin.snoc_last]
+          exact (P_iff _ _).2 ⟨t, ht, h, rfl⟩
+        · rw [Fin.snoc_castSucc, Fin.succ_castSucc, Fin.snoc_castSucc]
+          exact v k
+        · rw [Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last, l]
+          exact (V_iff n s t).2 c
+      · rintro ⟨-, l, p, v⟩
+        obtain ⟨p, -⟩ := Fin.forall_fin_succ'.1 p
+        obtain ⟨v, w⟩ := Fin.forall_fin_succ'.1 v
+        obtain ⟨s, hs, ks, e⟩ := (P_iff _ _).1 (p (Fin.last n))
+        rw [Fin.succ_last, l, ← e] at w
+        refine ⟨s, ⟨hs, (V_iff n s t).1 w⟩, Fin.init x, (ih s _ hs).2 ⟨ks, e.symm, p, fun k => ?_⟩, ?_⟩
+        · have := v k
+          rwa [Fin.succ_castSucc] at this
+        · rw [← l]
+          exact Fin.snoc_init_self x
+    · simp [h]
+
+private theorem sn {n : ℕ} (y : Fin 3 → ℕ) : Function.Injective fun x : Fin (n + 1) → Fin 3 → ℕ => (Fin.snoc x y : Fin (n + 2) → Fin 3 → ℕ) :=
+  fun x x' h => by simpa only [Fin.init_snoc] using congrArg Fin.init h
+
+private theorem disj {n s t : ℕ} (hs : s < 3 ^ 3) (ht : t < 3 ^ 3) {x} (h : x ∈ E n s) (k : x ∈ E n t) : s = t :=
+  ext hs ht ((mem n s x hs).1 h).1 ((mem n t x ht).1 k).1 (((mem n s x hs).1 h).2.1.symm.trans ((mem n t x ht).1 k).2.1)
+
+private theorem card_E (n t : ℕ) : (E n t).card = F n t := by
+  induction n generalizing t with
+  | zero =>
+    change _ = if K 0 t then 1 else 0
+    rw [E]
+    split_ifs <;> rfl
+  | succ n ih =>
+    rw [E, F_succ]
+    split_ifs with h
+    · rw [Finset.card_biUnion, Finset.sum_filter]
+      · refine Finset.sum_congr rfl fun s _ => if_congr Iff.rfl ?_ rfl
+        rw [Finset.card_image_of_injective _ (sn _), ih]
+      · intro s hs s' hs' o
+        refine Finset.disjoint_left.2 fun x h k => o ?_
+        obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 h
+        obtain ⟨y', hy', e⟩ := Finset.mem_image.1 k
+        obtain rfl := sn _ e
+        exact disj (Finset.mem_range.1 (Finset.mem_filter.1 hs).1) (Finset.mem_range.1 (Finset.mem_filter.1 hs').1) hy hy'
+    · rfl
+
+/-- The condition on the last row. -/
+private def l (t : ℕ) : Prop := True
+
+private instance (t : ℕ) : Decidable (l t) := by
+  unfold l
+  infer_instance
+
+private theorem good_iff (n : ℕ) (x : Fin (n + 1) → Fin 3 → ℕ) : good (n + 1) x ↔ ∃ t < 3 ^ 3, l t ∧ x ∈ E n t := by
   constructor
-  · rintro ⟨⟨-, -, h3⟩, hb⟩
-    refine ⟨fun j => ?_, fun j j' hj => ?_⟩
-    · have := hb j
-      have := (r j).isLt
+  · rintro ⟨h0, hb, h1, h2, h3⟩
+    have u (i : ℕ) (hi : i < n + 1) : ∀ (j : ℕ) (hj : j < 3), x ⟨i, hi⟩ ⟨j, hj⟩ ≤ max i j := by
+      induction i with
+      | zero =>
+        intro j hj
+        induction j with
+        | zero => rw [h0 _ _ rfl rfl]; exact Nat.zero_le _
+        | succ j ih =>
+          have := ih (by omega)
+          have := h1 ⟨0, hi⟩ ⟨j, by omega⟩ ⟨j + 1, hj⟩ rfl
+          unfold step01 at this
+          omega
+      | succ i ih =>
+        rintro (_ | j) hj
+        · have := ih (by omega) 0 hj
+          have := h2 ⟨i, by omega⟩ ⟨i + 1, hi⟩ ⟨0, hj⟩ rfl
+          unfold step01 at this
+          omega
+        · have := ih (by omega) j (by omega)
+          have := h3 ⟨i, by omega⟩ ⟨i + 1, hi⟩ ⟨j, by omega⟩ ⟨j + 1, hj⟩ rfl rfl
+          unfold step01 at this
+          omega
+    have p (k : Fin (n + 1)) : P k.val (x k) := ⟨fun j => ⟨u k k.2 j j.2, (hb k j).1⟩, h1 k⟩
+    obtain ⟨t, ht, k, e⟩ := (P_iff _ _).1 (p (Fin.last n))
+    refine ⟨t, ht, ?_, (mem n t x ht).2 ⟨k, e.symm, p, fun k j j' e => ?_⟩⟩
+    · trivial
+    · rcases e with e | e
+      · rw [Fin.ext e]
+        exact h2 _ _ j rfl
+      · exact h3 _ _ j j' rfl e
+  · rintro ⟨t, ht, c, h⟩
+    obtain ⟨k, e, p, v⟩ := (mem n t x ht).1 h
+    have w (i i' : Fin (n + 1)) (h : i'.val = i.val + 1) : V (x i) (x i') := by
+      have := v ⟨i, by omega⟩
+      rwa [show (⟨i, by omega⟩ : Fin n).succ = i' from Fin.ext h.symm] at this
+    refine ⟨fun i j hi hj => ?_, fun i j => ?_, fun i => (p i).2, fun i i' j h => w i i' h j j (.inl rfl), fun i i' j j' h h' => w i i' h j j' (.inr h')⟩
+    · have := ((p i).1 j).1
       omega
-    · have e := h3 j j' hj
-      have b1 := hb j
-      have b2 := hb j'
-      have := (r j).isLt
-      have := (r j').isLt
-      have := j'.isLt
-      split_ifs <;> omega
-  · rintro ⟨hb, hs⟩
-    refine ⟨⟨fun j hi hj => ?_, fun j => ?_, fun j j' hj => ?_⟩, fun j => ?_⟩
-    · have := hb j
-      omega
-    · have := (r j).isLt
-      have := hb j
-      omega
-    · have e := hs j j' hj
-      have b1 := hb j
-      have b2 := hb j'
-      have := (r j).isLt
-      have := (r j').isLt
-      have := j'.isLt
-      split_ifs at e <;> omega
-    · have := (r j).isLt
-      have := hb j
-      omega
-
-theorem rowB (i : ℕ) (p r : Fin 3 → Fin 3) (hp : ∀ j : Fin 3, (p j : ℕ) ≤ max i j.val)
-    (hr : ∀ j : Fin 3, (r j : ℕ) ≤ max (i + 1) j.val) :
-    RB (vals i p) (vals (i + 1) r) ↔ ZB (min i 2) p r = true := by
-  simp only [RB, ZB, vals, step01, decide_eq_true_eq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨fun j => ?_, fun j j' hj => ?_⟩
-    · have e := h1 j
-      have := hp j
-      have := hr j
-      have := (p j).isLt
-      have := (r j).isLt
-      have := j.isLt
-      split_ifs <;> omega
-    · have e := h2 j j' hj
-      have := hp j
-      have := hr j'
-      have := (p j).isLt
-      have := (r j').isLt
-      omega
-  · rintro ⟨h1, h2⟩
-    refine ⟨fun j => ?_, fun j j' hj => ?_⟩
-    · have e := h1 j
-      have := hp j
-      have := hr j
-      have := (p j).isLt
-      have := (r j).isLt
-      have := j.isLt
-      split_ifs at e <;> omega
-    · have e := h2 j j' hj
-      have := hp j
-      have := hr j'
-      have := (p j).isLt
-      have := (r j').isLt
+    · have := (p i).1 j
       omega
 
-theorem bound_of_ZA {i : ℕ} {r : Fin 3 → Fin 3} (h : ZA (min i 2) r = true) (j : Fin 3) :
-    (r j : ℕ) ≤ max i j.val :=
-  ((rowA i r).2 h).2 j
+/-- The count, for n + 1 rows. -/
+private noncomputable def b (n : ℕ) : ℕ := z (fun _ _ => True) (fun t => if l t then F n t else 0) 3 0
 
-/-- The deficit form of the conditions on an array of deficits. -/
-def GZ (n : ℕ) (z : Fin n → Fin 3 → Fin 3) : Prop :=
-  (∀ i : Fin n, ZA (min i.val 2) (z i) = true) ∧
-    ∀ i i' : Fin n, i'.val = i.val + 1 → ZB (min i.val 2) (z i) (z i') = true
-
-instance (n : ℕ) : DecidablePred (GZ n) := fun z => by unfold GZ; infer_instance
-
-theorem set_eq (n : ℕ) : {x : Fin n → Fin 3 → ℕ | good n x} =
-    (fun z : Fin n → Fin 3 → Fin 3 => fun i => vals i.val (z i)) '' {z | GZ n z} := by
-  ext x
-  simp only [Set.mem_setOf_eq, Set.mem_image]
-  constructor
-  · intro hx
-    have hd : ∀ i j, x i j ≤ max i.val j.val := fun i j => le_dist hx (i.val + j.val) i j rfl
-    have hw := hx.2.1
-    let z : Fin n → Fin 3 → Fin 3 := fun i j =>
-      ⟨max i.val j.val - x i j, by have := hd i j; have := (hw i j).1; omega⟩
-    have hv : ∀ i, vals i.val (z i) = x i := fun i => by
-      funext j
-      simp only [vals, z]
-      have := hd i j
-      omega
-    have hb : ∀ i j, ((z i j : Fin 3) : ℕ) ≤ max i.val j.val := fun i j => by
-      simp only [z]
-      omega
-    rw [good_iff] at hx
-    refine ⟨z, ⟨fun i => ?_, fun i i' hi => ?_⟩, funext hv⟩
-    · rw [← rowA]
-      exact ⟨by rw [hv]; exact hx.1 i, hb i⟩
-    · have e : vals i'.val (z i') = vals (i.val + 1) (z i') := by rw [hi]
-      rw [← rowB i.val (z i) (z i') (hb i) (fun j => by rw [← hi]; exact hb i' j), ← e, hv, hv]
-      exact hx.2 i i' hi
-  · rintro ⟨z, hz, rfl⟩
-    rw [good_iff]
-    refine ⟨fun i => ((rowA _ _).2 (hz.1 i)).1, fun i i' hi => ?_⟩
-    have e : vals i'.val (z i') = vals (i.val + 1) (z i') := by rw [hi]
-    show RB (vals i.val (z i)) (vals i'.val (z i'))
-    rw [e, rowB i.val (z i) (z i') (bound_of_ZA (hz.1 i))
-      (fun j => by rw [← hi]; exact bound_of_ZA (hz.1 i') j)]
-    exact hz.2 i i' hi
-
-theorem injOn (n : ℕ) :
-    Set.InjOn (fun z : Fin n → Fin 3 → Fin 3 => fun i => vals i.val (z i)) {z | GZ n z} := by
-  intro z hz z' hz' h
-  funext i j
-  have e := congrFun (congrFun h i) j
-  simp only [vals] at e
-  have b := bound_of_ZA (hz.1 i) j
-  have b' := bound_of_ZA (hz'.1 i) j
-  exact Fin.ext (by omega)
-
-theorem a_eq (n : ℕ) :
-    a n = (Finset.univ.filter fun z : Fin n → Fin 3 → Fin 3 => GZ n z).card := by
-  unfold a
-  rw [set_eq, Set.ncard_image_of_injOn (injOn n), ← Set.ncard_coe_finset]
-  congr 1
-  ext z
+private theorem b_eq (n : ℕ) : b n = ∑ t ∈ Finset.range (3 ^ 3), if l t then F n t else 0 := by
+  rw [b, z_eq]
   simp
 
-theorem GZ_snoc (m : ℕ) (y : Fin (m + 1) → Fin 3 → Fin 3) (t : Fin 3 → Fin 3) :
-    GZ (m + 1 + 1) (Fin.snoc y t) ↔
-      GZ (m + 1) y ∧ ZA (min (m + 1) 2) t = true ∧ ZB (min m 2) (y (Fin.last m)) t = true := by
-  constructor
-  · rintro ⟨hA, hB⟩
-    refine ⟨⟨fun i => ?_, fun i i' h => ?_⟩, ?_, ?_⟩
-    · have := hA (Fin.castSucc i)
-      simpa only [Fin.snoc_castSucc, Fin.coe_castSucc] using this
-    · have := hB (Fin.castSucc i) (Fin.castSucc i') (by simpa only [Fin.coe_castSucc] using h)
-      simpa only [Fin.snoc_castSucc, Fin.coe_castSucc] using this
-    · have := hA (Fin.last (m + 1))
-      simpa only [Fin.snoc_last, Fin.val_last] using this
-    · have := hB (Fin.castSucc (Fin.last m)) (Fin.last (m + 1)) (by simp)
-      simpa only [Fin.snoc_last, Fin.snoc_castSucc, Fin.coe_castSucc, Fin.val_last] using this
-  · rintro ⟨⟨hA, hB⟩, ht, hl⟩
-    refine ⟨fun i => ?_, fun i i' h => ?_⟩
-    · induction i using Fin.lastCases with
-      | last => simpa only [Fin.snoc_last, Fin.val_last] using ht
-      | cast i => simpa only [Fin.snoc_castSucc, Fin.coe_castSucc] using hA i
-    · induction i' using Fin.lastCases with
-      | last =>
-        have hi : i = Fin.castSucc (Fin.last m) := by
-          apply Fin.ext
-          simp only [Fin.val_last] at h
-          simp only [Fin.coe_castSucc, Fin.val_last]
-          omega
-        subst hi
-        simpa only [Fin.snoc_last, Fin.snoc_castSucc, Fin.coe_castSucc, Fin.val_last] using hl
-      | cast i'' =>
-        induction i using Fin.lastCases with
-        | last =>
-          simp only [Fin.val_last, Fin.coe_castSucc] at h
-          have := i''.isLt
-          omega
-        | cast i =>
-          have := hB i i'' (by simpa only [Fin.coe_castSucc] using h)
-          simpa only [Fin.snoc_castSucc, Fin.coe_castSucc] using this
+private theorem a_eq (n : ℕ) : a (n + 1) = b n := by
+  have : {x | good (n + 1) x} = (((Finset.range (3 ^ 3)).filter l).biUnion (E n) : Set _) := by
+    ext x
+    simp [good_iff, and_assoc]
+  rw [a, this, Set.ncard_coe_finset, Finset.card_biUnion, b_eq, Finset.sum_filter]
+  · simp only [card_E]
+  · exact fun s hs t ht o => Finset.disjoint_left.2 fun x h k =>
+      o (disj (Finset.mem_range.1 (Finset.mem_filter.1 hs).1) (Finset.mem_range.1 (Finset.mem_filter.1 ht).1) h k)
 
-theorem GZ_one (z : Fin (0 + 1) → Fin 3 → Fin 3) : GZ (0 + 1) z ↔ ZA 0 (z 0) = true := by
-  constructor
-  · rintro ⟨hA, -⟩
-    simpa using hA 0
-  · intro h
-    refine ⟨fun i => ?_, fun i i' hi => ?_⟩
-    · have hi : i = 0 := by
-        ext
-        simp only [Fin.val_zero]
-        have := i.isLt
-        omega
-      subst hi
-      simpa using h
-    · have := i.isLt
-      have := i'.isLt
-      omega
+/-- From row 4 on nothing depends on the row number. -/
+private theorem F_st (n t : ℕ) (ht : t < 3 ^ 3) : F (n + 4 + 1) t =
+    if K 4 t then ∑ s ∈ Finset.range (3 ^ 3), if ∀ j < 3, Q 4 t j (g s j) then F (n + 4) s else 0 else 0 := by
+  have q (s j) : g s j < 3 := Nat.mod_lt _ (by norm_num)
+  rw [F_succ]
+  refine if_congr (forall₂_congr fun j hj => ?_) (Finset.sum_congr rfl fun s _ => if_congr (forall₂_congr fun j hj => ?_) rfl rfl) rfl
+  · have := q t j
+    have := q t (j + 1)
+    simp only [step01, d]
+    omega
+  · have := q t j
+    have := q t (j + 1)
+    have := q s j
+    simp only [Q, step01, d]
+    omega
 
-theorem sum_snoc (m : ℕ) (f : (Fin (m + 1 + 1) → Fin 3 → Fin 3) → ℕ) :
-    ∑ z : Fin (m + 1 + 1) → Fin 3 → Fin 3, f z =
-      ∑ t : Fin 3 → Fin 3, ∑ y : Fin (m + 1) → Fin 3 → Fin 3, f (Fin.snoc y t) := by
-  rw [← (Fin.snocEquiv fun _ => Fin 3 → Fin 3).sum_comp, Fintype.sum_prod_type]
-  rfl
+set_option maxHeartbeats 2000000 in
+private theorem rec (n : ℕ) : ∀ t < 3 ^ 3, (F (n + 3 + 4) t - 3 * F (n + 2 + 4) t + 3 * F (n + 1 + 4) t - F (n + 0 + 4) t : ℤ) = 0 := by
+  induction n with
+  | zero => decide +kernel
+  | succ n ih =>
+    intro t ht
+    simp only [show n + 1 + 3 + 4 = n + 3 + 4 + 1 by omega, show n + 1 + 2 + 4 = n + 2 + 4 + 1 by omega, show n + 1 + 1 + 4 = n + 1 + 4 + 1 by omega, show n + 1 + 0 + 4 = n + 0 + 4 + 1 by omega, F_st _ t ht]
+    by_cases h : K 4 t
+    · simp only [h, if_true, Nat.cast_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_eq_zero fun s hs => ?_
+      split_ifs
+      · exact ih s (Finset.mem_range.1 hs)
+      · simp
+    · simp [h]
 
-/-- The number of deficit arrays with m + 1 rows whose last row is r. -/
-def Cnt (m : ℕ) (r : Fin 3 → Fin 3) : ℕ :=
-  ∑ z : Fin (m + 1) → Fin 3 → Fin 3, if GZ (m + 1) z ∧ z (Fin.last m) = r then 1 else 0
+private def v : List ℤ := [0, 4, 13, 44, 127, 288, 529, 850]
 
-theorem a_succ (n : ℕ) : a (n + 1) = ∑ r : Fin 3 → Fin 3, Cnt n r := by
-  rw [a_eq, Finset.card_filter]
-  unfold Cnt
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun z _ => ?_)
-  rw [Finset.sum_eq_single (z (Fin.last n))]
-  · simp
-  · intro r _ hr
-    simp [Ne.symm hr]
-  · simp
+private theorem v_eq : ∀ n < 8, 0 < n → (a n : ℤ) = v[n]! := by
+  have : ∀ n < 7, (b n : ℤ) = v[n + 1]! := by decide +kernel
+  rintro (_ | n) h g
+  · omega
+  · rw [a_eq]
+    exact this n (by omega)
 
-theorem Cnt_zero (r : Fin 3 → Fin 3) : Cnt 0 r = if ZA 0 r = true then 1 else 0 := by
-  unfold Cnt
-  rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin 3 → Fin 3)) _
-    (fun t => if ZA 0 t = true ∧ t = r then 1 else 0) (fun z => by
-      simp only [Equiv.funUnique_apply, GZ_one]
-      rfl)]
-  rw [Finset.sum_eq_single r]
-  · simp
-  · intro t _ ht
-    simp [ht]
-  · simp
-
-theorem Cnt_succ (m : ℕ) (r : Fin 3 → Fin 3) :
-    Cnt (m + 1) r = ∑ p : Fin 3 → Fin 3,
-      if (ZA (min (m + 1) 2) r && ZB (min m 2) p r) = true then Cnt m p else 0 := by
-  have lhs : Cnt (m + 1) r = ∑ y : Fin (m + 1) → Fin 3 → Fin 3,
-      if GZ (m + 1) y ∧ ZA (min (m + 1) 2) r = true ∧ ZB (min m 2) (y (Fin.last m)) r = true
-      then 1 else 0 := by
-    unfold Cnt
-    rw [sum_snoc, Finset.sum_eq_single r]
-    · refine Finset.sum_congr rfl (fun y _ => ?_)
-      simp only [GZ_snoc, Fin.snoc_last, and_true]
-    · intro t _ ht
-      refine Finset.sum_eq_zero (fun y _ => ?_)
-      simp [Fin.snoc_last, ht]
-    · simp
-  have rhs : ∀ p : Fin 3 → Fin 3,
-      (if (ZA (min (m + 1) 2) r && ZB (min m 2) p r) = true then Cnt m p else 0) =
-        ∑ y : Fin (m + 1) → Fin 3 → Fin 3,
-          if (ZA (min (m + 1) 2) r && ZB (min m 2) p r) = true ∧ GZ (m + 1) y ∧
-            y (Fin.last m) = p then 1 else 0 := by
-    intro p
-    unfold Cnt
-    split_ifs with h
-    · refine Finset.sum_congr rfl (fun y _ => ?_)
-      simp [h]
-    · symm
-      refine Finset.sum_eq_zero (fun y _ => ?_)
-      simp [h]
-  rw [lhs, Finset.sum_congr rfl (fun p _ => rhs p), Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun y _ => ?_)
-  rw [Finset.sum_eq_single (y (Fin.last m))]
-  · simp only [and_true, Bool.and_eq_true]
-    by_cases h1 : GZ (m + 1) y <;> by_cases h2 : ZA (min (m + 1) 2) r = true <;>
-      by_cases h3 : ZB (min m 2) (y (Fin.last m)) r = true <;> simp [h1, h2, h3]
-  · intro p _ hp
-    simp [Ne.symm hp]
-  · simp
-
-/-- From row 2 on the transfer does not depend on the row. -/
-theorem Cnt_hom (m : ℕ) (hm : 2 ≤ m) (r : Fin 3 → Fin 3) :
-    Cnt (m + 1) r = ∑ p : Fin 3 → Fin 3,
-      if (ZA 2 r && ZB 2 p r) = true then Cnt m p else 0 := by
-  rw [Cnt_succ, Nat.min_eq_right (by omega : 2 ≤ m + 1), Nat.min_eq_right hm]
-
-theorem sum_pi_succ {m : ℕ} (g : (Fin (m + 1) → Fin 3) → ℕ) :
-    ∑ p, g p = ∑ c : Fin 3, ∑ q : Fin m → Fin 3, g (Fin.cons c q) := by
-  rw [← (Fin.consEquiv fun _ => Fin 3).sum_comp, Fintype.sum_prod_type]
-  rfl
-
-theorem sum_pi_zero (g : (Fin 0 → Fin 3) → ℕ) : ∑ p, g p = g ![] := by
-  rw [Fintype.sum_unique]
-  exact congrArg g (Subsingleton.elim _ _)
-
-theorem row_eta (r : Fin 3 → Fin 3) : ![r 0, r 1, r 2] = r := by
-  funext j
-  fin_cases j <;> rfl
-
-/-- The position of a row of deficits in the tables. -/
-def code (r : Fin 3 → Fin 3) : ℕ := (r 0 : ℕ) * 9 + (r 1 : ℕ) * 3 + (r 2 : ℕ)
-
-/-- The table of Cnt 0: the base 2^11 digit at position `code r` is Cnt 0 r. -/
-def t0 (r : Fin 3 → Fin 3) : ℕ :=
-  36046389205010433 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 1: the base 2^11 digit at position `code r` is Cnt 1 r. -/
-def t1 (r : Fin 3 → Fin 3) : ℕ :=
-  22858263828497784210368612578415369912580052994 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 2: the base 2^11 digit at position `code r` is Cnt 2 r. -/
-def t2 (r : Fin 3 → Fin 3) : ℕ :=
-  124512934311135244223164809790789382649519349485240130279854214483106940595464363311109 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 3: the base 2^11 digit at position `code r` is Cnt 3 r. -/
-def t3 (r : Fin 3 → Fin 3) : ℕ :=
-  2364106625033117805814637266107095504599105271984346665629804787145209359772614576308229 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 4: the base 2^11 digit at position `code r` is Cnt 4 r. -/
-def t4 (r : Fin 3 → Fin 3) : ℕ :=
-  12685870699845850031575718046914347529185267915639404402218900299788666326601081773096965 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 5: the base 2^11 digit at position `code r` is Cnt 5 r. -/
-def t5 (r : Fin 3 → Fin 3) : ℕ :=
-  32705559301455185887433685132953782405661990650270183387617121600124342166691775118311429 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 6: the base 2^11 digit at position `code r` is Cnt 6 r. -/
-def t6 (r : Fin 3 → Fin 3) : ℕ :=
-  62671712631260254586399297181929634084147836400847916721824622438323207947033135974187013 / 2048 ^ code r % 2048
-
-/-- The table of Cnt 7: the base 2^11 digit at position `code r` is Cnt 7 r. -/
-def t7 (r : Fin 3 → Fin 3) : ℕ :=
-  102584330689261056128472554193841902564642805167372604404841402814385263667625164340723717 / 2048 ^ code r % 2048
-
-lemma Cnt0 (r : Fin 3 → Fin 3) : Cnt 0 r = t0 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 0 ![c0, c1, c2] = t0 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt1 (r : Fin 3 → Fin 3) : Cnt 1 r = t1 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 1 ![c0, c1, c2] = t1 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt0, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt2 (r : Fin 3 → Fin 3) : Cnt 2 r = t2 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 2 ![c0, c1, c2] = t2 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt1, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt3 (r : Fin 3 → Fin 3) : Cnt 3 r = t3 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 3 ![c0, c1, c2] = t3 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt2, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt4 (r : Fin 3 → Fin 3) : Cnt 4 r = t4 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 4 ![c0, c1, c2] = t4 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt3, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt5 (r : Fin 3 → Fin 3) : Cnt 5 r = t5 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 5 ![c0, c1, c2] = t5 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt4, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt6 (r : Fin 3 → Fin 3) : Cnt 6 r = t6 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 6 ![c0, c1, c2] = t6 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt5, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-lemma Cnt7 (r : Fin 3 → Fin 3) : Cnt 7 r = t7 r := by
-  have h : ∀ c0 c1 c2 : Fin 3, Cnt 7 ![c0, c1, c2] = t7 ![c0, c1, c2] := by
-    intro c0 c1 c2
-    rw [Cnt_succ]
-    simp only [Cnt6, sum_pi_succ, sum_pi_zero]
-    revert c0 c1 c2
-    decide +kernel
-  rw [← row_eta r]
-  exact h _ _ _
-
-/-- The difference equation of order 3 on every deficit row, from m = 4 on. -/
-theorem Cnt_rec (m : ℕ) : ∀ r : Fin 3 → Fin 3, (Cnt (m + 7) r : ℤ) = 3 * Cnt (m + 6) r - 3 * Cnt (m + 5) r + Cnt (m + 4) r := by
-  induction m with
-  | zero =>
-    intro r
-    simp only [Nat.zero_add, Cnt4, Cnt5, Cnt6, Cnt7]
-    have h : ∀ c0 c1 c2 : Fin 3, (t7 ![c0, c1, c2] : ℤ) = 3 * t6 ![c0, c1, c2] - 3 * t5 ![c0, c1, c2] + t4 ![c0, c1, c2] := by
-      decide +kernel
-    rw [← row_eta r]
-    exact h _ _ _
-  | succ m ih =>
-    intro r
-    rw [show m + 1 + 7 = m + 7 + 1 by omega, show m + 1 + 6 = m + 6 + 1 by omega, show m + 1 + 5 = m + 5 + 1 by omega, show m + 1 + 4 = m + 4 + 1 by omega,
-      Cnt_hom (m + 7) (by omega), Cnt_hom (m + 6) (by omega), Cnt_hom (m + 5) (by omega), Cnt_hom (m + 4) (by omega)]
-    push_cast
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun p _ => ?_)
+private theorem a_rec (m : ℕ) : (a (m + 8) : ℤ) = 3 * a (m + 7) - 3 * a (m + 6) + a (m + 5) := by
+  have : (b (m + 3 + 4) - 3 * b (m + 2 + 4) + 3 * b (m + 1 + 4) - b (m + 0 + 4) : ℤ) = 0 := by
+    simp only [b_eq, Nat.cast_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_eq_zero fun t ht => ?_
     split_ifs
-    · exact ih p
+    · exact rec m t (Finset.mem_range.1 ht)
     · simp
+  simp only [← a_eq, Nat.add_assoc, Nat.reduceAdd] at this
+  linear_combination this
 
-/-- The recurrence of a, for n >= 8. -/
-theorem a_rec (m : ℕ) : (a (m + 7 + 1) : ℤ) = 3 * a (m + 6 + 1) - 3 * a (m + 5 + 1) + a (m + 4 + 1) := by
-  rw [a_succ, a_succ, a_succ, a_succ]
-  push_cast
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl (fun r _ => Cnt_rec m r)
-
-lemma v1 : a 1 = 4 := by
-  rw [a_succ]
-  simp only [Cnt0, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-lemma v2 : a 2 = 13 := by
-  rw [a_succ]
-  simp only [Cnt1, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-lemma v3 : a 3 = 44 := by
-  rw [a_succ]
-  simp only [Cnt2, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-lemma v4 : a 4 = 127 := by
-  rw [a_succ]
-  simp only [Cnt3, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-lemma v5 : a 5 = 288 := by
-  rw [a_succ]
-  simp only [Cnt4, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-lemma v6 : a 6 = 529 := by
-  rw [a_succ]
-  simp only [Cnt5, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-lemma v7 : a 7 = 850 := by
-  rw [a_succ]
-  simp only [Cnt6, sum_pi_succ, sum_pi_zero]
-  decide +kernel
-
-/-- Barker's recurrence, for n > 6. -/
-theorem recurrence (n : ℕ) (hn : 6 < n) : (a n : ℤ) = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) := by
-  rcases Nat.lt_or_ge n 8 with h | h
-  · interval_cases n
-    · show (a 7 : ℤ) = 3 * a 6 - 3 * a 5 + a 4
-      rw [v7, v6, v5, v4]
-      norm_num
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 + 3 + 1 := ⟨n - 8, by omega⟩
-    rw [show m + 4 + 3 + 1 - 1 = m + 6 + 1 by omega, show m + 4 + 3 + 1 - 2 = m + 5 + 1 by omega, show m + 4 + 3 + 1 - 3 = m + 4 + 1 by omega]
-    rw [show m + 4 + 3 + 1 = m + 7 + 1 by omega]
-    exact a_rec m
-
-/-- Barker's g.f., as A(x) (1 - x)^3 = its numerator in Z[[x]]. -/
-theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X) ^ 3 =
-    X * (4 + X + 17 * X ^ 2 + 30 * X ^ 3 + 26 * X ^ 4 + 2 * X ^ 5) := by
-  set A : ℤ⟦X⟧ := PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) with hA
-  have e1 : A * (1 - X) ^ 3 = A - C 3 * (A * X ^ 1) + C 3 * (A * X ^ 2) - A * X ^ 3 := by
-    simp only [map_ofNat]; ring
-  have e2 : (X * (4 + X + 17 * X ^ 2 + 30 * X ^ 3 + 26 * X ^ 4 + 2 * X ^ 5) : ℤ⟦X⟧) =
-      X ^ 1 * C 4 + X ^ 2 + X ^ 3 * C 17 + X ^ 4 * C 30 + X ^ 5 * C 26 + X ^ 6 * C 2 := by
-    simp only [map_ofNat]; ring
-  rw [e1, e2]
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+private theorem gf : mk (fun n => if n < 1 then 0 else (a n : ℤ)) * (-X ^ 3 + 3 * X ^ 2 - 3 * X + 1) = 2 * X ^ 6 + 26 * X ^ 5 + 30 * X ^ 4 + 17 * X ^ 3 + X ^ 2 + 4 * X := by
+  have e (k n : ℕ) [k.AtLeastTwo] (φ : PowerSeries ℤ) :
+      coeff n ((OfNat.ofNat k : PowerSeries ℤ) * φ) = OfNat.ofNat k * coeff n φ := by
+    rw [← map_ofNat C, coeff_C_mul]
+  have x (n : ℕ) (φ : PowerSeries ℤ) : coeff n (X * φ) = if 1 ≤ n then coeff (n - 1) φ else 0 := by
+    simpa using coeff_X_pow_mul' φ 1 n
   ext n
-  have hc : ∀ k, coeff k A = if k = 0 then (0 : ℤ) else a k := fun k => by rw [hA, coeff_mk]
-  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_mul_X_pow', hc]
-  rcases Nat.lt_or_ge n 7 with hn | hn
-  · interval_cases n <;> simp [v1, v2, v3, v4, v5, v6]
-  · obtain ⟨q, rfl⟩ : ∃ q, n = q + 7 := ⟨n - 7, by omega⟩
-    have h := recurrence (q + 7) (by omega)
-    simp only [show q + 7 - 1 = q + 6 by omega, show q + 7 - 2 = q + 5 by omega, show q + 7 - 3 = q + 4 by omega] at h ⊢
-    simp only [ show ¬ q + 7 = 0 by omega, show 1 ≤ q + 7 by omega, show ¬ q + 6 = 0 by omega,
-      show 2 ≤ q + 7 by omega, show ¬ q + 5 = 0 by omega, show 3 ≤ q + 7 by omega,
-      show ¬ q + 4 = 0 by omega, show ¬ q + 7 = 1 by omega, show ¬ q + 7 = 2 by omega,
-      show ¬ q + 7 = 3 by omega, show ¬ q + 7 = 4 by omega, show ¬ q + 7 = 5 by omega,
-      show ¬ q + 7 = 6 by omega, if_true, if_false]
-    rw [h]
-    ring
+  simp only [mul_comm (mk _), sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add, map_neg, neg_mul, e, x, coeff_X_pow_mul', coeff_mk,
+    coeff_X_pow, coeff_X, coeff_one]
+  by_cases h : n < 8
+  · have w (k) (hk : k < 8) : (if k < 1 then 0 else (a k : ℤ)) = v[k]! := by
+      split_ifs with g
+      · rw [show k = 0 by omega]; rfl
+      · exact v_eq k hk (by omega)
+    simp only [w _ h, w _ ((Nat.sub_le n _).trans_lt h)]
+    clear w
+    norm_cast
+    revert n
+    decide +kernel
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.1 h)
+    simp [a_rec m] <;> ring
 
-/-- Both of Barker's conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X) ^ 3 =
-      X * (4 + X + 17 * X ^ 2 + 30 * X ^ 3 + 26 * X ^ 4 + 2 * X ^ 5) ∧
-    ∀ n : ℕ, 6 < n → (a n : ℤ) = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) :=
-  ⟨gf, recurrence⟩
-
-end OMA.S_oeis_a252831
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a252831.main :=
-  OMA.S_oeis_a252831.conjecture
+theorem OMA.solution : type_of% @OMA.S_oeis_a252831.main := by
+  refine ⟨?_, fun n h => ?_⟩
+  · have := gf
+    simp only [Nat.lt_one_iff] at this
+    linear_combination this
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h
+    rcases m with _ | k
+    · have : (a 7 : ℤ) = 3 * a 6 - 3 * a 5 + a 4 := by
+        rw [v_eq 7 (by norm_num) (by norm_num), v_eq 6 (by norm_num) (by norm_num), v_eq 5 (by norm_num) (by norm_num), v_eq 4 (by norm_num) (by norm_num)]
+        rfl
+      exact this
+    · exact a_rec k
