@@ -6,402 +6,164 @@ import OMAReductions.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1
 
 namespace OMA.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1
 noncomputable section
+open MeasureTheory Filter TopologicalSpace
+open scoped Topology
 
-namespace ArrayObjects
-open MeasureTheory ProbabilityTheory Filter TopologicalSpace
-open scoped BigOperators Topology
-open MeasureTheory ProbabilityTheory
-universe u
-abbrev Index (I : Type u) (n : ℕ) := Fin n → I
-abbrev Arr (I Y : Type u) (n : ℕ) := Index I n → Y
-
-def amap {I Y Z : Type u} (f : Y → Z) (n : ℕ) : Arr I Y n → Arr I Z n :=
-  fun y v => f (y v)
-
-def plane {I Y : Type u} (n : ℕ) (a : Fin (n + 1)) (i : I) :
-    Arr I Y (n + 1) → Arr I Y n := fun y v => y (a.insertNth i v)
-
-def planes {I Y : Type u} (n : ℕ) (J : Finset I) :
-    Arr I Y (n + 1) → (j : J) → Arr I Y n :=
-  fun y j => plane n (Fin.last n) j y
-
-def zeroEquiv (I Y : Type u) [MeasurableSpace Y] : Arr I Y 0 ≃ᵐ Y where
-  toFun y := y Fin.elim0
-  invFun y := fun _ => y
-  left_inv y := by funext v; exact congrArg y (Subsingleton.elim _ _)
-  right_inv _ := rfl
-  measurable_toFun := measurable_pi_apply _
-  measurable_invFun := measurable_pi_lambda _ (fun _ => measurable_id)
-
-lemma measurable_amap {I Y Z : Type u}
-    [MeasurableSpace Y] [MeasurableSpace Z] {f : Y → Z} (hf : Measurable f) (n : ℕ) :
-    Measurable (amap (I := I) f n) :=
-  measurable_pi_lambda _ (fun _ => hf.comp (measurable_pi_apply _))
-
-lemma measurable_plane {I Y : Type u} [MeasurableSpace Y]
-    (n : ℕ) (a : Fin (n + 1)) (i : I) : Measurable (plane (Y := Y) n a i) :=
-  measurable_pi_lambda _ (fun _ => measurable_pi_apply _)
-
-lemma measurable_planes {I Y : Type u} [MeasurableSpace Y]
-    (n : ℕ) (J : Finset I) : Measurable (planes (Y := Y) n J) :=
-  measurable_pi_lambda _ (fun _ => measurable_plane _ _ _)
-
-@[simp] lemma amap_id {I Y : Type u} (n : ℕ) : amap (I := I) (id : Y → Y) n = id := rfl
-@[simp] lemma amap_comp {I X Y Z : Type u} (g : Y → Z) (f : X → Y) (n : ℕ) :
-    amap (I := I) (g ∘ f) n = amap g n ∘ amap f n := rfl
-@[simp] lemma plane_amap {I Y Z : Type u} (f : Y → Z) (n : ℕ)
-    (a : Fin (n + 1)) (i : I) :
-    plane n a i ∘ amap f (n + 1) = amap f n ∘ plane n a i := rfl
-
-variable {I : Type u} {X : Type u} [TopologicalSpace X]
-
-def firstDuplicate (T : X ≃ₜ X) (d : I → ℕ) (n : ℕ) : Arr I X n → Arr I X (n+1) :=
-  fun y v => (T^[d (v 0)]) (y (fun j => v j.succ))
-
-lemma continuous_firstDuplicate (T : X ≃ₜ X) (d : I → ℕ) (n : ℕ) :
-    Continuous (firstDuplicate T d n) :=
-  continuous_pi fun _v => (T.continuous.iterate _).comp (continuous_apply _)
-
-lemma continuous_array_amap {Y : Type u} [TopologicalSpace Y] {f : X → Y}
-    (hf : Continuous f) (n : ℕ) : Continuous (amap (I := I) f n) :=
-  continuous_pi fun _ => hf.comp (continuous_apply _)
-
-lemma continuous_array_plane (n : ℕ) (a : Fin (n+1)) (i : I) :
-    Continuous (plane (Y := X) n a i) := continuous_pi fun _ => continuous_apply _
-
-lemma continuous_array_planes (n : ℕ) (J : Finset I) :
-    Continuous (planes (Y := X) n J) := continuous_pi fun _ => continuous_array_plane _ _ _
-
-omit [TopologicalSpace X] in
-lemma amap_iterate (f : X → X) (m n : ℕ) :
-    amap (I := I) (f^[m]) n = (amap f n)^[m] := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [Function.iterate_succ,amap_comp,ih,Function.iterate_succ]
-
-lemma plane_firstDuplicate_zero (T : X ≃ₜ X) (d : I → ℕ) (n : ℕ) (i : I) :
-    plane n 0 i ∘ firstDuplicate T d n = amap (T^[d i]) n := by
-  funext y v
-  simp [plane,firstDuplicate,amap,Fin.insertNth_zero']
-
-lemma plane_firstDuplicate_succ (T : X ≃ₜ X) (d : I → ℕ) (n : ℕ)
-    (a : Fin (n+1)) (i : I) :
-    plane (n+1) a.succ i ∘ firstDuplicate T d (n+1) =
-      firstDuplicate T d n ∘ plane n a i := by
-  funext y v
-  have hv : v = Fin.cons (v 0) (fun j => v j.succ) := by
-    ext j
-    refine Fin.cases ?_ (fun j => ?_) j <;> simp
-  conv_lhs => simp only [Function.comp_apply,plane,firstDuplicate]
-  rw [hv,Fin.insertNth_succ_cons]
-  simp only [Fin.cons_zero,Fin.cons_succ]
-  rfl
-
-lemma planes_firstDuplicate_succ (T : X ≃ₜ X) (d : I → ℕ) (n : ℕ) (J : Finset I) :
-    planes (n+1) J ∘ firstDuplicate T d (n+1) =
-      (fun z j => firstDuplicate T d n (z j)) ∘ planes n J := by
-  funext y j
-  exact congrFun (plane_firstDuplicate_succ T d n (Fin.last n) j) y
-
-section ContinuousPush
-variable {A B C : Type*} [TopologicalSpace A] [MeasurableSpace A] [BorelSpace A]
+variable {A B Z : Type*} [TopologicalSpace A] [MeasurableSpace A] [BorelSpace A]
   [TopologicalSpace B] [MeasurableSpace B] [BorelSpace B]
-  [TopologicalSpace C] [MeasurableSpace C] [BorelSpace C]
+  [TopologicalSpace Z] [MeasurableSpace Z] [BorelSpace Z]
 
-def continuousPush (f : A → B) (hf : Continuous f) (μ : ProbabilityMeasure A) : ProbabilityMeasure B :=
-  μ.map hf.measurable.aemeasurable
-lemma continuous_continuousPush (f : A → B) (hf : Continuous f) :
-    Continuous (continuousPush f hf) := ProbabilityMeasure.continuous_map hf
-lemma continuousPush_comp (f : A → B) (hf : Continuous f) (g : B → C) (hg : Continuous g)
-    (μ : ProbabilityMeasure A) :
-    continuousPush g hg (continuousPush f hf μ) = continuousPush (g ∘ f) (hg.comp hf) μ := by
-  apply Subtype.ext
-  exact Measure.map_map hg.measurable hf.measurable
-lemma continuousPush_id (μ : ProbabilityMeasure A) : continuousPush id continuous_id μ = μ := by
-  apply Subtype.ext
-  exact Measure.map_id
+def pushC (f : C(A, B)) (μ : ProbabilityMeasure A) : ProbabilityMeasure B :=
+  μ.map f.continuous.aemeasurable
 
-lemma continuousPush_pi {J : Type*} [Fintype J] [SecondCountableTopology A] [SecondCountableTopology B] (f : J → A → B)
-    (hf : ∀ j, Continuous (f j)) (ν : J → ProbabilityMeasure A) :
-    continuousPush (fun z : J → A => fun j => f j (z j))
-      (continuous_pi fun j => (hf j).comp (continuous_apply j)) (ProbabilityMeasure.pi ν) =
-      ProbabilityMeasure.pi (fun j => continuousPush (f j) (hf j) (ν j)) := by
-  apply Subtype.ext
-  exact Measure.pi_map_pi (fun j => (hf j).measurable.aemeasurable)
-end ContinuousPush
+lemma pushC_comp (f : C(A, B)) (g : C(B, Z)) (μ : ProbabilityMeasure A) :
+    pushC g (pushC f μ) = pushC (g.comp f) μ :=
+  Subtype.ext (Measure.map_map g.continuous.measurable f.continuous.measurable)
 
-variable [Fintype I] [CompactSpace X] [T2Space X] [SecondCountableTopology X] [MetrizableSpace X]
-  [MeasurableSpace X] [BorelSpace X]
-variable (T : X ≃ₜ X) (d : ℕ → I → ℕ) (U : Ultrafilter ℕ) (μ : ProbabilityMeasure X)
+lemma pushC_pi {J : Type*} [Fintype J] [SecondCountableTopology A] [SecondCountableTopology B]
+    (f : C(A, B)) (ν : ProbabilityMeasure A) :
+    pushC (.piMap fun _ : J => f) (.pi fun _ => ν) = .pi fun _ => pushC f ν :=
+  Subtype.ext (Measure.pi_map_pi fun _ => f.continuous.aemeasurable)
 
-def weakArrayLaw : (n : ℕ) → ProbabilityMeasure (Arr I X n)
-  | 0 => continuousPush (fun x _ => x) (continuous_pi fun _ => continuous_id) μ
-  | n+1 => (U.map (fun b => continuousPush (firstDuplicate T (d b) n)
-      (continuous_firstDuplicate T (d b) n) (weakArrayLaw n))).lim
+lemma cPt (f : C(A, B)) {x : ProbabilityMeasure A} {g : ℕ → ProbabilityMeasure A} {l : Filter ℕ}
+    (h : Tendsto g l (𝓝 x)) : Tendsto (fun b => pushC f (g b)) l (𝓝 (pushC f x)) :=
+  ((ProbabilityMeasure.continuous_map f.continuous).tendsto x).comp h
 
-omit [MetrizableSpace X] in
-lemma weakArrayLaw_tendsto (n : ℕ) :
-    Tendsto (fun b => continuousPush (firstDuplicate T (d b) n)
-      (continuous_firstDuplicate T (d b) n) (weakArrayLaw T d U μ n)) U
-      (𝓝 (weakArrayLaw T d U μ (n+1))) :=
+variable {I X : Type} [Fintype I] [TopologicalSpace X] [CompactSpace X] [T2Space X]
+  [SecondCountableTopology X] [MetrizableSpace X] [MeasurableSpace X] [BorelSpace X]
+  (T : X ≃ₜ X) (d : ℕ → I → ℕ) (U : Ultrafilter ℕ) (μ : ProbabilityMeasure X)
+
+lemma rect [SecondCountableTopology A] (ρ : ℕ → ProbabilityMeasure (I → A))
+    (ν : I → ProbabilityMeasure A)
+    (h : ∀ s : I → Set A, (∀ i, MeasurableSet (s i)) →
+      Tendsto (fun n => (ρ n : Measure (I → A)) (Set.pi Set.univ s)) atTop
+        (𝓝 (∏ i, (ν i : Measure A) (s i)))) :
+    Tendsto ρ atTop (𝓝 (.pi ν)) := by
+  apply isPiSystem_pi.tendsto_probabilityMeasure_of_tendsto_of_mem
+  · rintro _ ⟨s, hs, rfl⟩
+    exact .univ_pi fun i => hs i trivial
+  · intro u hu x hx
+    obtain ⟨s, hs, hsub⟩ := isOpen_pi_iff'.mp hu x hx
+    exact ⟨Set.pi Set.univ s, ⟨s, fun i _ => (hs i).1.measurableSet, rfl⟩,
+      set_pi_mem_nhds Set.finite_univ fun i _ => (hs i).1.mem_nhds (hs i).2, hsub⟩
+  · rintro _ ⟨s, hs, rfl⟩
+    have := h s fun i => hs i trivial
+    rw [← Measure.pi_pi] at this
+    exact (ENNReal.tendsto_toNNReal (measure_ne_top _ _)).comp this
+
+abbrev Arr (I X : Type) (n : ℕ) := (Fin n → I) → X
+
+def amap (k n : ℕ) : C(Arr I X n, Arr I X n) := ⟨fun y v => (T^[k]) (y v), by fun_prop⟩
+
+def plane (n : ℕ) (a : Fin (n + 1)) (i : I) : C(Arr I X (n + 1), Arr I X n) :=
+  ⟨fun y v => y (a.insertNth i v), by fun_prop⟩
+
+def planes (n : ℕ) (J : Finset I) : C(Arr I X (n + 1), J → Arr I X n) :=
+  .pi fun j => plane n (Fin.last n) j
+
+def FD (k : I → ℕ) (n : ℕ) : C(Arr I X n, Arr I X (n + 1)) :=
+  ⟨fun y v => (T^[k (v 0)]) (y fun j => v j.succ), by fun_prop⟩
+
+def L : (n : ℕ) → ProbabilityMeasure (Arr I X n)
+  | 0 => pushC (.constPi _) μ
+  | n+1 => (U.map fun b => pushC (FD T (d b) n) (L n)).lim
+
+lemma Lt (n : ℕ) :
+    Tendsto (fun b => pushC (FD T (d b) n) (L T d U μ n)) U (𝓝 (L T d U μ (n+1))) :=
   (U.map _).le_nhds_lim
 
-omit [Fintype I] [CompactSpace X] [T2Space X] [SecondCountableTopology X] [MetrizableSpace X]
-  [MeasurableSpace X] [BorelSpace X] in
-lemma firstDuplicate_amap (b : ℕ) (n : ℕ) :
-    amap T (n+1) ∘ firstDuplicate T (d b) n = firstDuplicate T (d b) n ∘ amap T n := by
-  funext y v
-  exact Function.Commute.iterate_right (Function.Commute.refl (T : X → X)) _ _
+lemma key [T2Space (ProbabilityMeasure B)] (n : ℕ) (f : C(Arr I X (n+1), B))
+    {G : ℕ → ProbabilityMeasure B} {ν : ProbabilityMeasure B}
+    (hG : ∀ b, pushC (f.comp (FD T (d b) n)) (L T d U μ n) = G b) (h : Tendsto G U (𝓝 ν)) :
+    pushC f (L T d U μ (n+1)) = ν :=
+  tendsto_nhds_unique ((cPt f (Lt T d U μ n)).congr fun b => (pushC_comp _ _ _).trans (hG b)) h
 
-lemma weakArrayLaw_invariant (hμ : MeasurePreserving T μ μ) (n : ℕ) :
-    continuousPush (amap T n) (continuous_array_amap T.continuous n) (weakArrayLaw T d U μ n) =
-      weakArrayLaw T d U μ n := by
+lemma cA (k : ℕ) (j : I → ℕ) (n : ℕ) :
+    (amap T k (n+1)).comp (FD T j n) = (FD T j n).comp (amap T k n) :=
+  ContinuousMap.ext fun y => funext fun v => Function.Commute.iterate_iterate_self T k _ _
+
+lemma pl0 (j : I → ℕ) (n : ℕ) (i : I) : (plane n 0 i).comp (FD T j n) = amap T (j i) n := by
+  ext
+  simp [plane, FD, amap, Fin.insertNth_zero']
+
+lemma plS (j : I → ℕ) (n : ℕ) (a : Fin (n+1)) (i : I) :
+    (plane (n+1) a.succ i).comp (FD T j (n+1)) = (FD T j n).comp (plane n a i) := by
+  ext y v
+  rw [← Fin.cons_self_tail v]
+  simp only [ContinuousMap.comp_apply, plane, FD, ContinuousMap.coe_mk, Fin.insertNth_succ_cons,
+    Fin.cons_zero, Fin.cons_succ]
+
+lemma plsS (j : I → ℕ) (n : ℕ) (J : Finset I) :
+    (planes (n+1) J).comp (FD T j (n+1)) =
+      (ContinuousMap.piMap fun _ : J => FD T j n).comp (planes n J) :=
+  ContinuousMap.ext fun y => funext fun k => DFunLike.congr_fun (plS T j n (Fin.last n) k) y
+
+lemma ainv (hμ : MeasurePreserving T μ μ) (k n : ℕ) :
+    pushC (amap T k n) (L T d U μ n) = L T d U μ n := by
   induction n with
   | zero =>
-    apply Subtype.ext
-    change (Measure.map (fun x _ => x) μ).map (amap T 0) = Measure.map (fun x _ => x) μ
-    rw [Measure.map_map (measurable_amap T.measurable 0) (show Measurable (fun x : X => fun _ : Index I 0 => x) from measurable_pi_lambda _ fun _ => measurable_id)]
-    change μ.toMeasure.map ((fun x _ => x) ∘ T) = _
-    rw [←Measure.map_map (show Measurable (fun x : X => fun _ : Index I 0 => x) from measurable_pi_lambda _ fun _ => measurable_id) T.measurable,hμ.map_eq]
-  | succ n ih =>
-    have h := (continuous_continuousPush (amap T (n+1)) (continuous_array_amap T.continuous _)).tendsto
-      (weakArrayLaw T d U μ (n+1)) |>.comp (weakArrayLaw_tendsto T d U μ n)
-    have he (b : ℕ) : continuousPush (amap T (n+1)) (continuous_array_amap T.continuous _)
-        (continuousPush (firstDuplicate T (d b) n) (continuous_firstDuplicate T (d b) n)
-          (weakArrayLaw T d U μ n)) =
-        continuousPush (firstDuplicate T (d b) n) (continuous_firstDuplicate T (d b) n)
-          (weakArrayLaw T d U μ n) := by
-      simp only [continuousPush_comp, firstDuplicate_amap]
-      rw [←continuousPush_comp (amap T n) (continuous_array_amap T.continuous n)
-        (firstDuplicate T (d b) n) (continuous_firstDuplicate T (d b) n),ih]
-    exact tendsto_nhds_unique h ((weakArrayLaw_tendsto T d U μ n).congr fun b => (he b).symm)
-
-lemma weakArrayLaw_iterate_invariant (hμ : MeasurePreserving T μ μ) (n m : ℕ) :
-    continuousPush (amap (T^[m]) n) (continuous_array_amap (T.continuous.iterate m) n)
-      (weakArrayLaw T d U μ n) = weakArrayLaw T d U μ n := by
-  apply Subtype.ext
-  have h : MeasurePreserving (amap (I := I) T n) (weakArrayLaw T d U μ n : Measure (Arr I X n)) (weakArrayLaw T d U μ n : Measure (Arr I X n)) :=
-    ⟨(continuous_array_amap T.continuous n).measurable,
-      congrArg Subtype.val (weakArrayLaw_invariant T d U μ hμ n)⟩
-  change (weakArrayLaw T d U μ n : Measure (Arr I X n)).map (amap (T^[m]) n) = _
-  rw [amap_iterate]
-  exact (h.iterate m).map_eq
-
-lemma weakArrayLaw_consistent (hμ : MeasurePreserving T μ μ) (n : ℕ)
-    (a : Fin (n+1)) (i : I) :
-    continuousPush (plane n a i) (continuous_array_plane n a i) (weakArrayLaw T d U μ (n+1)) =
-      weakArrayLaw T d U μ n := by
-  induction n with
-  | zero =>
-    have h := (continuous_continuousPush (plane 0 a i) (continuous_array_plane 0 a i)).tendsto
-      (weakArrayLaw T d U μ 1) |>.comp (weakArrayLaw_tendsto T d U μ 0)
-    have he (b : ℕ) : continuousPush (plane 0 a i) (continuous_array_plane 0 a i)
-        (continuousPush (firstDuplicate T (d b) 0) (continuous_firstDuplicate T (d b) 0)
-          (weakArrayLaw T d U μ 0)) = weakArrayLaw T d U μ 0 := by
-      have ha : a = 0 := by apply Fin.ext; omega
-      subst a
-      simpa only [continuousPush_comp,plane_firstDuplicate_zero] using
-        weakArrayLaw_iterate_invariant T d U μ hμ 0 (d b i)
-    exact tendsto_nhds_unique h (tendsto_const_nhds.congr fun b => (he b).symm)
-  | succ n ih =>
-    induction a using Fin.cases with
-    | zero =>
-      have h := (continuous_continuousPush (plane (n+1) 0 i) (continuous_array_plane _ _ _)).tendsto
-        (weakArrayLaw T d U μ (n+2)) |>.comp (weakArrayLaw_tendsto T d U μ (n+1))
-      have he (b : ℕ) : continuousPush (plane (n+1) 0 i) (continuous_array_plane _ _ _)
-          (continuousPush (firstDuplicate T (d b) (n+1)) (continuous_firstDuplicate T (d b) (n+1))
-            (weakArrayLaw T d U μ (n+1))) = weakArrayLaw T d U μ (n+1) := by
-        simpa only [continuousPush_comp,plane_firstDuplicate_zero] using
-          weakArrayLaw_iterate_invariant T d U μ hμ (n+1) (d b i)
-      exact tendsto_nhds_unique h (tendsto_const_nhds.congr fun b => (he b).symm)
-    | succ a =>
-      have h := (continuous_continuousPush (plane (n+1) a.succ i) (continuous_array_plane _ _ _)).tendsto
-        (weakArrayLaw T d U μ (n+2)) |>.comp (weakArrayLaw_tendsto T d U μ (n+1))
-      have he (b : ℕ) : continuousPush (plane (n+1) a.succ i) (continuous_array_plane _ _ _)
-          (continuousPush (firstDuplicate T (d b) (n+1)) (continuous_firstDuplicate T (d b) (n+1))
-            (weakArrayLaw T d U μ (n+1))) =
-          continuousPush (firstDuplicate T (d b) n) (continuous_firstDuplicate T (d b) n)
-            (weakArrayLaw T d U μ n) := by
-        simp only [continuousPush_comp,plane_firstDuplicate_succ]
-        rw [←continuousPush_comp (plane n a i) (continuous_array_plane n a i)
-          (firstDuplicate T (d b) n) (continuous_firstDuplicate T (d b) n),ih a]
-      exact tendsto_nhds_unique h ((weakArrayLaw_tendsto T d U μ n).congr fun b => (he b).symm)
-
-lemma weakArrayLaw_proper
-    (hproper : ∀ J : Finset I, J ≠ Finset.univ →
-      Tendsto (fun b => continuousPush (planes 0 J) (continuous_array_planes 0 J)
-        (continuousPush (firstDuplicate T (d b) 0) (continuous_firstDuplicate T (d b) 0)
-          (weakArrayLaw T d U μ 0))) U
-        (𝓝 (ProbabilityMeasure.pi (fun _ : J => weakArrayLaw T d U μ 0))))
-    (n : ℕ) (J : Finset I) (hJ : J ≠ Finset.univ) :
-    continuousPush (planes n J) (continuous_array_planes n J) (weakArrayLaw T d U μ (n+1)) =
-      ProbabilityMeasure.pi (fun _ : J => weakArrayLaw T d U μ n) := by
-  induction n with
-  | zero =>
-    exact tendsto_nhds_unique
-      ((continuous_continuousPush (planes 0 J) (continuous_array_planes 0 J)).tendsto
-        _ |>.comp (weakArrayLaw_tendsto T d U μ 0)) (hproper J hJ)
-  | succ n ih =>
-    have h := (continuous_continuousPush (planes (n+1) J) (continuous_array_planes _ _)).tendsto
-      (weakArrayLaw T d U μ (n+2)) |>.comp (weakArrayLaw_tendsto T d U μ (n+1))
-    have he (b : ℕ) : continuousPush (planes (n+1) J) (continuous_array_planes _ _)
-        (continuousPush (firstDuplicate T (d b) (n+1)) (continuous_firstDuplicate T (d b) (n+1))
-          (weakArrayLaw T d U μ (n+1))) =
-        ProbabilityMeasure.pi (fun _ : J => continuousPush (firstDuplicate T (d b) n)
-          (continuous_firstDuplicate T (d b) n) (weakArrayLaw T d U μ n)) := by
-      simp only [continuousPush_comp,planes_firstDuplicate_succ]
-      rw [←continuousPush_comp (planes n J) (continuous_array_planes n J)
-        (fun z j => firstDuplicate T (d b) n (z j))
-        (continuous_pi fun j => (continuous_firstDuplicate T (d b) n).comp (continuous_apply j)),ih]
-      exact continuousPush_pi _ (fun _ => continuous_firstDuplicate T (d b) n) _
-    have hp := (ProbabilityMeasure.continuous_pi (α := fun _ : J => Arr I X (n+1))).tendsto
-      (fun _ : J => weakArrayLaw T d U μ (n+1)) |>.comp
-        (tendsto_pi_nhds.mpr (fun _ : J => weakArrayLaw_tendsto T d U μ n))
-    exact tendsto_nhds_unique h (hp.congr fun b => (he b).symm)
-
-end ArrayObjects
-
-section
-open MeasureTheory Filter Set
-open scoped Topology BigOperators
-variable {I X : Type*} [Fintype I] [TopologicalSpace X] [SecondCountableTopology X]
-    [MeasurableSpace X] [BorelSpace X]
-
-lemma probability_pi_tendsto_of_rectangles (ρ : ℕ → ProbabilityMeasure (I → X))
-    (μ : I → ProbabilityMeasure X)
-    (h : ∀ s : I → Set X, (∀ i, MeasurableSet (s i)) →
-      Tendsto (fun n => (ρ n : Measure (I → X)) (Set.pi Set.univ s)) atTop
-        (𝓝 (∏ i, (μ i : Measure X) (s i)))) :
-    Tendsto ρ atTop (𝓝 (ProbabilityMeasure.pi μ)) := by
-  apply isPiSystem_pi.tendsto_probabilityMeasure_of_tendsto_of_mem
-  · rintro _ ⟨s,hs,rfl⟩
-    exact MeasurableSet.univ_pi fun i => hs i (mem_univ i)
-  · intro u hu x hx
-    obtain ⟨s,hs,hsub⟩ := isOpen_pi_iff'.mp hu x hx
-    refine ⟨Set.pi Set.univ s,⟨s,fun i _ => (hs i).1.measurableSet,rfl⟩,?_,hsub⟩
-    exact set_pi_mem_nhds Set.finite_univ fun i _ => (hs i).1.mem_nhds (hs i).2
-  · rintro _ ⟨s,hs,rfl⟩
-    have hh := h s (fun i => hs i (mem_univ i))
-    have he : (∏ i, (μ i : Measure X) (s i)) =
-        (ProbabilityMeasure.pi μ : Measure (I → X)) (Set.pi Set.univ s) := by
-      exact (Measure.pi_pi _ _).symm
-    rw [he] at hh
-    exact (ENNReal.tendsto_toNNReal (measure_ne_top _ _)).comp hh
-end
-
-open MeasureTheory ProbabilityTheory Filter TopologicalSpace
-open scoped Topology BigOperators
-namespace ArrayObjects
-universe u
-variable {I : Type u} [Fintype I] [retained15 : DecidableEq I]
-    {X : Type u} [MeasurableSpace X] [TopologicalSpace X] [retained16 : CompactSpace X] [retained17 : T2Space X]
-    [SecondCountableTopology X] [retained18 : MetrizableSpace X] [BorelSpace X]
-    (T : X ≃ₜ X) (d : ℕ → I → ℕ) (μ : ProbabilityMeasure X)
-
-include retained15 retained16 retained17 retained18 in
-lemma weakArrayLaw_proper_input
-    (hrect : ∀ J : Finset I, J ≠ Finset.univ → ∀ s : J → Set X,
-      (∀ j, MeasurableSet (s j)) → Tendsto
-        (fun b => (μ : Measure X) (⋂ j : J, (T^[d b j]) ⁻¹' s j)) atTop
-        (𝓝 (∏ j : J, (μ : Measure X) (s j))))
-    (J : Finset I) (hJ : J ≠ Finset.univ) :
-    Tendsto (fun b => continuousPush (planes 0 J) (continuous_array_planes 0 J)
-      (continuousPush (firstDuplicate T (d b) 0) (continuous_firstDuplicate T (d b) 0)
-        (weakArrayLaw T d (Ultrafilter.of atTop) μ 0))) (↑(Ultrafilter.of (atTop : Filter ℕ)))
-      (𝓝 (ProbabilityMeasure.pi (fun _ : J => weakArrayLaw T d (Ultrafilter.of atTop) μ 0))) := by
-  let _ := retained15
-  let _ := retained16
-  let _ := retained17
-  let _ := retained18
-  let ρ : ℕ → ProbabilityMeasure (J → X) := fun b =>
-    continuousPush (fun x j => (T^[d b j]) x)
-      (continuous_pi fun j => T.continuous.iterate (d b j)) μ
-  have hρ : Tendsto ρ atTop (𝓝 (ProbabilityMeasure.pi (fun _ : J => μ))) := by
-    apply probability_pi_tendsto_of_rectangles
-    intro s hs
-    convert hrect J hJ s hs using 1
-    ext b
-    change ((μ : Measure X).map (fun x => fun j : J => (T^[d b j]) x)) (Set.pi Set.univ s) = _
-    rw [Measure.map_apply (show Measurable (fun x : X => fun j : J => (T^[d b j]) x) from
-      (continuous_pi fun j : J => T.continuous.iterate (d b j)).measurable)
-      (MeasurableSet.univ_pi hs)]
-    congr 1
-    ext x
-    simp
-  have hpush := (continuous_continuousPush
-    (fun z : J → X => fun j : J => fun _ : Index I 0 => z j)
-    (continuous_pi fun j => continuous_pi fun _ => continuous_apply j)).tendsto
-      (ProbabilityMeasure.pi (fun _ : J => μ)) |>.comp hρ
-  have he : continuousPush (fun z : J → X => fun j : J => fun _ : Index I 0 => z j)
-      (continuous_pi fun j => continuous_pi fun _ => continuous_apply j)
-      (ProbabilityMeasure.pi (fun _ : J => μ)) =
-      ProbabilityMeasure.pi (fun _ : J => weakArrayLaw T d (Ultrafilter.of atTop) μ 0) := by
-    exact continuousPush_pi (fun _ : J => fun x : X => fun _ : Index I 0 => x)
-      (fun _ => continuous_pi fun _ => continuous_id) (fun _ => μ)
-  rw [he] at hpush
-  have he' (b : ℕ) : continuousPush
-      (fun z : J → X => fun j : J => fun _ : Index I 0 => z j)
-      (continuous_pi fun j => continuous_pi fun _ => continuous_apply j) (ρ b) =
-      continuousPush (planes 0 J) (continuous_array_planes 0 J)
-        (continuousPush (firstDuplicate T (d b) 0) (continuous_firstDuplicate T (d b) 0)
-          (weakArrayLaw T d (Ultrafilter.of atTop) μ 0)) := by
-    simp only [ρ,weakArrayLaw,continuousPush_comp]
+    rw [L, pushC_comp]
+    conv_rhs => rw [← show pushC ⟨_, T.continuous.iterate k⟩ μ = μ from
+      Subtype.ext (hμ.iterate k).map_eq, pushC_comp]
     rfl
-  exact (hpush.congr he').mono_left (Ultrafilter.of_le atTop)
+  | succ n ih => exact key T d U μ n _ (fun b => by rw [cA, ← pushC_comp, ih]) (Lt T d U μ n)
 
-variable (hμ : MeasurePreserving T μ μ)
-    (hrect : ∀ J : Finset I, J ≠ Finset.univ → ∀ s : J → Set X,
-      (∀ j, MeasurableSet (s j)) → Tendsto
-        (fun b => (μ : Measure X) (⋂ j : J, (T^[d b j]) ⁻¹' s j)) atTop
-        (𝓝 (∏ j : J, (μ : Measure X) (s j))))
+lemma cons0 (hμ : MeasurePreserving T μ μ) (n : ℕ) (i : I) :
+    pushC (plane n 0 i) (L T d U μ (n+1)) = L T d U μ n :=
+  key T d U μ n _ (fun b => by rw [pl0, ainv T d U μ hμ]) tendsto_const_nhds
 
+lemma lcons (hμ : MeasurePreserving T μ μ) (n : ℕ) (a : Fin (n+1)) (i : I) :
+    pushC (plane n a i) (L T d U μ (n+1)) = L T d U μ n := by
+  induction n with
+  | zero => exact Fin.cases (cons0 T d U μ hμ 0 i) (fun a => a.elim0) a
+  | succ n ih =>
+    exact Fin.cases (cons0 T d U μ hμ _ i)
+      (fun a => key T d U μ _ _ (fun b => by rw [plS, ← pushC_comp, ih]) (Lt T d U μ n)) a
 
-lemma weakArrayLaw_zero :
-    ((weakArrayLaw T d (Ultrafilter.of atTop) μ 0 : Measure (Arr I X 0))).map (zeroEquiv I X) = μ := by
-  change ((μ : Measure X).map (fun x _ => x)).map (zeroEquiv I X) = μ
-  rw [Measure.map_map (zeroEquiv I X).measurable
-    (show Measurable (fun x : X => fun _ : Index I 0 => x) from measurable_pi_lambda _ fun _ => measurable_id)]
-  exact Measure.map_id
+lemma proper (J : Finset I) (hU : (U : Filter ℕ) ≤ atTop)
+    (hr : ∀ s : J → Set X, (∀ j, MeasurableSet (s j)) → Tendsto
+      (fun b => (μ : Measure X) (⋂ j : J, (T^[d b j]) ⁻¹' s j)) atTop
+      (𝓝 (∏ j : J, (μ : Measure X) (s j)))) (n : ℕ) :
+    pushC (planes n J) (L T d U μ (n+1)) = .pi fun _ : J => L T d U μ n := by
+  induction n with
+  | zero =>
+    refine key T d U μ 0 _ (fun _ => rfl) (Tendsto.mono_left ?_ hU)
+    have hρ := rect (fun b => pushC ⟨fun x (j : J) => (T^[d b j]) x, by fun_prop⟩ μ) (fun _ => μ)
+      fun s hs => by
+        convert hr s hs using 1
+        ext b
+        exact (Measure.map_apply (map_continuous _).measurable (.univ_pi hs)).trans
+          (congrArg _ (by ext; simp))
+    rw [L, ← pushC_pi]
+    exact (cPt _ hρ).congr fun b => by rw [pushC_comp, pushC_comp]; rfl
+  | succ n ih =>
+    exact key T d U μ _ _ (fun b => by rw [plsS, ← pushC_comp, ih]; exact pushC_pi _ _)
+      ((ProbabilityMeasure.continuous_pi.tendsto _).comp (tendsto_pi_nhds.2 fun _ => Lt T d U μ n))
 
-lemma weakInitialLaws_correlation (f : I → C(X,ℝ)) (δ : ℝ)
+lemma corr (f : I → C(X, ℝ)) (δ : ℝ)
     (hc : ∀ b, δ ≤ ∫ x, ∏ i, f i ((T^[d b i]) x) ∂(μ : Measure X)) :
-    δ ≤ ∫ y, ∏ i, f i (y (fun _ => i))
-      ∂(weakArrayLaw T d (Ultrafilter.of atTop) μ 1 : Measure (Arr I X 1)) := by
-  let F : C(Arr I X 1,ℝ) := ⟨fun y => ∏ i, f i (y (fun _ => i)),
-    continuous_finsetProd _ (fun i _ => (f i).continuous.comp (continuous_apply _))⟩
-  have h := (ProbabilityMeasure.continuous_integral_continuousMap F).tendsto
-    (weakArrayLaw T d (Ultrafilter.of atTop) μ 1) |>.comp
-      (weakArrayLaw_tendsto T d (Ultrafilter.of atTop) μ 0)
-  apply ge_of_tendsto h
-  apply Eventually.of_forall
-  intro b
-  change δ ≤ ∫ y, F y ∂(((μ : Measure X).map (fun x _ => x)).map (firstDuplicate T (d b) 0))
-  rw [Measure.map_map (continuous_firstDuplicate T (d b) 0).measurable
-    (show Measurable (fun x : X => fun _ : Index I 0 => x) from measurable_pi_lambda _ fun _ => measurable_id),
-    integral_map ((continuous_firstDuplicate T (d b) 0).measurable.comp
-      (show Measurable (fun x : X => fun _ : Index I 0 => x) from measurable_pi_lambda _ fun _ => measurable_id)).aemeasurable F.continuous.measurable.aestronglyMeasurable]
-  exact hc b
+    δ ≤ ∫ y, ∏ i, f i (y fun _ => i) ∂(L T d U μ 1 : Measure (Arr I X 1)) := by
+  let F : C(Arr I X 1, ℝ) := ⟨fun y => ∏ i, f i (y fun _ => i), by fun_prop⟩
+  refine ge_of_tendsto (((ProbabilityMeasure.continuous_integral_continuousMap F).tendsto _).comp
+    (Lt T d U μ 0)) (.of_forall fun b => ?_)
+  show δ ≤ ∫ y, F y ∂(pushC (FD T (d b) 0) (pushC (.constPi _) μ) : Measure _)
+  rw [pushC_comp]
+  exact (hc b).trans_eq (integral_map (map_continuous ((FD T (d b) 0).comp (.constPi _))).aemeasurable
+    F.continuous.measurable.aestronglyMeasurable).symm
 
-end ArrayObjects
+theorem sol : H1 := by
+  intro I _ _ X _ _ _ _ _ _ _ T d μ hT hrect f δ hδ
+  exact ⟨L T d (.of atTop) μ, ⟨by
+      change Measure.map _ (Measure.map _ (μ : Measure X)) = _
+      rw [Measure.map_map (measurable_pi_apply _) (map_continuous _).measurable]
+      exact Measure.map_id,
+    fun n => ⟨(map_continuous (amap T 1 n)).measurable, congrArg Subtype.val (ainv T d _ μ hT 1 n)⟩,
+    fun n a i => congrArg Subtype.val (lcons T d _ μ hT n a i),
+    fun n J hJ => congrArg Subtype.val (proper T d _ μ J (Ultrafilter.of_le atTop) (hrect J hJ) n)⟩,
+    corr T d _ μ f δ hδ⟩
+
 end
 end OMA.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1
 
-open OMA.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1 OMA.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1.ArrayObjects
-
-open Filter
-
 theorem OMA.solution : OMA.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1.H1 := by
-
-  intro I _ _ X _ _ _ _ _ _ _ T d μ hT hrect f δ hδ
-  let U := Ultrafilter.of (atTop : Filter ℕ)
-  refine ⟨weakArrayLaw T d U μ, ⟨weakArrayLaw_zero T d μ, ?_, ?_, ?_⟩, ?_⟩
-  · intro n
-    exact ⟨(continuous_array_amap T.continuous n).measurable,
-      congrArg Subtype.val (weakArrayLaw_invariant T d U μ hT n)⟩
-  · intro n a i
-    exact congrArg Subtype.val (weakArrayLaw_consistent T d U μ hT n a i)
-  · intro n J hJ
-    exact congrArg Subtype.val
-      (weakArrayLaw_proper T d U μ (weakArrayLaw_proper_input T d μ hrect) n J hJ)
-  · exact weakInitialLaws_correlation T d μ f δ hδ
+  exact OMA.R_arxiv_2411_07234_R1_H2_R1_H2_R1_H2_R1.sol
