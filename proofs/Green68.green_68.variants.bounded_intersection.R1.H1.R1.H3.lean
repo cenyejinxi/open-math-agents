@@ -17,263 +17,102 @@ points survive removal of its zeros. This works for an arbitrary
 finite nonempty set, with no line incidence assumptions.
 -/
 
-namespace CapSets
-noncomputable section
-open Green68 MvPolynomial Finset Filter
-open scoped Classical
-variable {p k : ℕ} [hp : Fact p.Prime]
-
+section
+open MvPolynomial Finset
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
 
-lemma eval_lift (F : MvPolynomial (Fin 2) K) (x : Fin 2 → K) :
-    eval (algebraMap K L ∘ x) (MvPolynomial.map (algebraMap K L) F) =
-      algebraMap K L (eval x F) := by
-  rw [eval_map,eval₂_eq',eval_eq',map_sum]
-  simp only [map_mul,map_prod,map_pow,Function.comp_apply]
-
-lemma descend {F : MvPolynomial (Fin 2) L} (hF : F ≠ 0) :
+lemma CapSets.descend {F : MvPolynomial (Fin 2) L} (hF : F ≠ 0) :
     ∃ G : MvPolynomial (Fin 2) K, G ≠ 0 ∧ G.totalDegree ≤ F.totalDegree ∧
       ∀ x : Fin 2 → K, eval (algebraMap K L ∘ x) F = 0 → eval x G = 0 := by
-  obtain ⟨i,hi⟩ := support_nonempty.mpr hF
-  obtain ⟨f,hf⟩ := Module.Projective.exists_dual_eq_one K (mem_support_iff.mp hi)
-  refine ⟨∑ j ∈ F.support, monomial j (f (coeff j F)),?_,?_,?_⟩
-  · intro he
-    have h := congrArg (coeff i) he
-    rw [coeff_sum,coeff_zero,sum_eq_single_of_mem i hi] at h
-    · rw [coeff_monomial,if_pos rfl,hf] at h
-      exact one_ne_zero h
-    · exact fun j _ hji => by rw [coeff_monomial,if_neg hji]
-  · apply totalDegree_finsetSum_le
-    exact fun j hj => (totalDegree_monomial_le _ _).trans (le_totalDegree hj)
-  · intro x hx
-    rw [map_sum]
-    apply Eq.trans _ ((congrArg f hx).trans (map_zero f))
-    rw [eval_eq',map_sum]
-    apply sum_congr rfl
-    intro j _
-    rw [eval_monomial,Finsupp.prod_fintype _ _ (by simp)]
-    simp only [Function.comp_apply,← map_pow,← map_prod]
-    rw [mul_comm (coeff j F),← Algebra.smul_def,map_smul,smul_eq_mul,mul_comm]
+  obtain ⟨i, hi⟩ := ne_zero_iff.1 hF
+  obtain ⟨f, hf⟩ := Module.Projective.exists_dual_eq_one K hi
+  refine ⟨∑ j ∈ F.support, monomial j (f (coeff j F)),
+    ne_zero_iff.2 ⟨i, by simp [coeff_sum, coeff_monomial, hi, hf]⟩,
+    totalDegree_finsetSum_le fun j hj => (totalDegree_monomial_le _ _).trans (le_totalDegree hj),
+    fun x hx => ?_⟩
+  rw [map_sum, ← map_zero f, ← hx, eval_eq, map_sum]
+  refine sum_congr rfl fun j _ => ?_
+  simp only [eval_monomial, Finsupp.prod, Function.comp_apply, ← map_pow, ← map_prod]
+  rw [mul_comm (coeff j F), ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
 
-lemma pos_degree {F : MvPolynomial (Fin 2) K} (hF : F ≠ 0) (hu : ¬ IsUnit F) :
-    0 < F.totalDegree := by
-  by_contra! h
-  have he := totalDegree_eq_zero_iff_eq_C.mp (by omega : F.totalDegree = 0)
-  have hn : coeff 0 F ≠ 0 := C_ne_zero.mp (he ▸ hF)
-  exact hu (he.symm ▸ (isUnit_iff_ne_zero.mpr hn).map C)
+lemma CapSets.pos_degree {F : MvPolynomial (Fin 2) K} (hF : F ≠ 0) (hu : ¬IsUnit F) :
+    0 < F.totalDegree :=
+  Nat.pos_of_ne_zero fun h => hu (by
+    rw [totalDegree_eq_zero_iff_eq_C.1 h] at hF ⊢
+    exact (C_ne_zero.1 hF).isUnit.map C)
 
-end
-end CapSets
-
-namespace CapSets
-noncomputable section
-open Green68 MvPolynomial Finset Filter
-open scoped Classical
-variable {p k : ℕ} [hp : Fact p.Prime]
-
-variable {K : Type} [Field K]
-
-lemma degree_drop {f : MvPolynomial (Fin 2) K} {i : (Fin 2)} (hi : pderiv i f ≠ 0) :
+lemma CapSets.degree_drop {f : MvPolynomial (Fin 2) K} {i : Fin 2} (hi : pderiv i f ≠ 0) :
     (pderiv i f).totalDegree < f.totalDegree := by
-  obtain ⟨m, hm, he⟩ := Finset.exists_mem_eq_sup _ (support_nonempty.mpr hi)
-    (fun s => s.sum fun _ e => e)
-  have h : m + Finsupp.single i 1 ∈ f.support := by
-    rw [mem_support_iff, coeff_pderiv] at hm
-    exact mem_support_iff.mpr (left_ne_zero_of_mul hm)
-  have hl := le_totalDegree h
-  rw [Finsupp.sum_add_index' (by simp) (by simp), Finsupp.sum_single_index (by simp)] at hl
-  exact he.trans_lt (Nat.lt_of_succ_le hl)
+  obtain ⟨m, hm, he⟩ := exists_mem_eq_sup _ (support_nonempty.2 hi) fun s => s.sum fun _ e => e
+  rw [mem_support_iff, coeff_pderiv] at hm
+  have := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul hm))
+  rw [Finsupp.sum_add_index' (by simp) (by simp), Finsupp.sum_single_index (by simp)] at this
+  exact he.trans_lt this
 
-
-lemma some_gradient {F : MvPolynomial (Fin 2) (ZMod p)} (hd : F.totalDegree < p)
-    (hn : 0 < F.totalDegree) : ∃ i, pderiv i F ≠ 0 := by
+lemma CapSets.some_gradient {p : ℕ} [Fact p.Prime] {F : MvPolynomial (Fin 2) (ZMod p)}
+    (hd : F.totalDegree < p) (hn : 0 < F.totalDegree) : ∃ i, pderiv i F ≠ 0 := by
   by_contra! h
-  apply hn.ne'
-  apply totalDegree_eq_zero_iff_eq_C.mpr
-  ext m
-  by_cases hz : m = 0
-  · subst m
-    simp
-  rw [coeff_C,if_neg (Ne.symm hz)]
-  by_contra hm
-  obtain ⟨i, hi⟩ : ∃ i, m i ≠ 0 := by
-    by_contra! e
-    exact hz (Finsupp.ext e)
+  refine hn.ne' ((totalDegree_eq_zero_iff _ _).2 fun m hm i => ?_)
+  by_contra hi
   have a := coeff_pderiv (i := i) F (m - Finsupp.single i 1)
-  rw [h,coeff_zero,Finsupp.sub_add_single_one_cancel hi] at a
-  have he := (mul_eq_zero.mp a.symm).resolve_left hm
-  have hlt := (le_totalDegree (mem_support_iff.mpr hm)).trans_lt hd
-  rw [Finsupp.sum_fintype _ _ (fun _ => rfl),Fin.sum_univ_two] at hlt
-  have hi' : m i < p := by fin_cases i <;> simp_all <;> omega
-  rw [Finsupp.tsub_apply,Finsupp.single_eq_same,← Nat.cast_add_one,
-    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)] at he
-  exact Nat.not_dvd_of_pos_of_lt (by omega) hi' ((ZMod.natCast_eq_zero_iff _ _).mp he)
-
-end
-end CapSets
-
-namespace CapSets
-noncomputable section
-open Green68 MvPolynomial Finset Filter
-open scoped Classical
-variable {p k : ℕ} [hp : Fact p.Prime]
-
-variable {K : Type} [Field K] {A : Finset (Fin 2 → K)}
-
-lemma pos_degree_of_zero {F : MvPolynomial (Fin 2) K} (hF : F ≠ 0)
-    {x : Fin 2 → K} (hx : eval x F = 0) : 0 < F.totalDegree := by
-  apply pos_degree hF
-  intro hu
-  exact (hu.map (eval x)).ne_zero hx
-
-lemma select_degree {F : MvPolynomial (Fin 2) K} (hF : F ≠ 0) (hA : A.Nonempty)
-    (ha : ∀ x ∈ A, eval x F = 0) :
-    ∃ (G : MvPolynomial (Fin 2) K) (B : Finset (Fin 2 → K)),
-      G ≠ 0 ∧ 0 < G.totalDegree ∧ G.totalDegree ≤ F.totalDegree ∧
-      B ⊆ A ∧ G.totalDegree*A.card ≤ F.totalDegree*B.card ∧ (∀ x ∈ B, eval x G = 0) ∧
-      ∀ H : MvPolynomial (Fin 2) K, H ≠ 0 → 0 < H.totalDegree → H.totalDegree < G.totalDegree →
-        F.totalDegree * (B.filter fun x => eval x H = 0).card < H.totalDegree * A.card := by
-  let P (m : ℕ) := ∃ (G : MvPolynomial (Fin 2) K) (B : Finset (Fin 2 → K)),
-      G ≠ 0 ∧ G.totalDegree = m ∧ 0 < m ∧ B ⊆ A ∧
-      m*A.card ≤ F.totalDegree*B.card ∧ ∀ x ∈ B, eval x G = 0
-  obtain ⟨x,hx⟩ := hA
-  have hi : P F.totalDegree :=
-    ⟨F,A,hF,rfl,pos_degree_of_zero hF (ha _ hx),Subset.rfl,le_rfl,ha⟩
-  have he : ∃ m, P m := ⟨_,hi⟩
-  obtain ⟨G,B,hG,hdeg,hpos,hB,hsize,hz⟩ := Nat.find_spec he
-  rw [← hdeg] at hsize hpos
-  have hl : G.totalDegree ≤ F.totalDegree := hdeg.trans_le (Nat.find_min' he hi)
-  refine ⟨G,B,hG,hpos,hl,hB,hsize,hz,?_⟩
-  intro H hH hH0 hd
-  by_contra! h
-  have hs : P H.totalDegree :=
-    ⟨H,B.filter fun a => eval a H = 0,hH,rfl,hH0,(filter_subset _ _).trans hB,h,
-      fun _ hu => (mem_filter.mp hu).2⟩
-  exact hd.not_ge (hdeg.trans_le (Nat.find_min' he hs))
-
-lemma small_section {G : MvPolynomial (Fin 2) K} (hA : A.Nonempty)
-    (D : ℕ) (B : Finset (Fin 2 → K))
-    (hmin : ∀ H : MvPolynomial (Fin 2) K, H ≠ 0 → 0 < H.totalDegree →
-      H.totalDegree < G.totalDegree →
-      D * (B.filter fun x => eval x H = 0).card < H.totalDegree * A.card)
-    {H : MvPolynomial (Fin 2) K} (hH : H ≠ 0) {m : ℕ} (hm : 0 < m)
-    (hl : H.totalDegree ≤ m) (hd : m < G.totalDegree) :
-    D * (B.filter fun x => eval x H = 0).card < m*A.card := by
-  by_cases h : (B.filter fun x => eval x H = 0).Nonempty
-  · obtain ⟨x,hx⟩ := h
-    exact (hmin H hH (pos_degree_of_zero hH (mem_filter.mp hx).2) (hl.trans_lt hd)).trans_le
-      (Nat.mul_le_mul_right _ hl)
-  rw [not_nonempty_iff_eq_empty.mp h,card_empty,mul_zero]
-  exact Nat.mul_pos hm (card_pos.mpr hA)
-
-end
-end CapSets
-
-namespace CapSets
-noncomputable section
-open Green68 MvPolynomial Finset Filter
-open scoped Classical
-variable {p k : ℕ} [hp : Fact p.Prime]
-
-variable {K L : Type} [Field K] [Field L] [Algebra K L] {A : Finset (Fin 2 → K)}
-
-lemma absolute_section (L : Type) [Field L] [Algebra K L] {G : MvPolynomial (Fin 2) K}
-    (hA : A.Nonempty) (D : ℕ) (B : Finset (Fin 2 → K))
-    (hG : G ≠ 0) (hpos : 0 < G.totalDegree)
-    (hsize : G.totalDegree*A.card ≤ D*B.card) (hz : ∀ x ∈ B, eval x G = 0)
-    (hmin : ∀ H : MvPolynomial (Fin 2) K, H ≠ 0 → 0 < H.totalDegree →
-      H.totalDegree < G.totalDegree →
-      D * (B.filter fun x => eval x H = 0).card < H.totalDegree * A.card) :
-    Irreducible (MvPolynomial.map (algebraMap K L) G) := by
-  let f := algebraMap K L
-  have hn : MvPolynomial.map f G ≠ 0 :=
-    (map_ne_zero_iff _ (MvPolynomial.map_injective f f.injective)).mpr hG
-  have hdeg : (MvPolynomial.map f G).totalDegree = G.totalDegree := by
-    unfold totalDegree
-    rw [support_map_of_injective G f.injective]
-  rw [irreducible_iff]
-  constructor
-  · intro hu
-    exact hpos.ne' (hdeg.symm.trans (isUnit_iff_totalDegree_of_isReduced.mp hu).2)
-  intro X Y he
-  by_contra! h
-  change MvPolynomial.map f G = X*Y at he
-  rw [he] at hn hdeg
-  obtain ⟨hx,hy⟩ := mul_ne_zero_iff.mp hn
-  have px := pos_degree hx h.1
-  have py := pos_degree hy h.2
-  rw [totalDegree_mul_of_isDomain hx hy] at hdeg
-  obtain ⟨U,hU,du,eU⟩ := descend (K := K) hx
-  obtain ⟨V,hV,dv,eV⟩ := descend (K := K) hy
-  have h₁ := small_section hA D B hmin hU px du (by omega)
-  have h₂ := small_section hA D B hmin hV py dv (by omega)
-  have hsub : B ⊆ (B.filter fun a => eval a U = 0) ∪ (B.filter fun a => eval a V = 0) := by
-    intro a ha
-    have hh := eval_lift (L := L) G a
-    rw [hz _ ha,map_zero,he,map_mul] at hh
-    rcases mul_eq_zero.mp hh with h₀|h₀
-    · exact mem_union_left _ (mem_filter.mpr ⟨ha,eU _ h₀⟩)
-    · exact mem_union_right _ (mem_filter.mpr ⟨ha,eV _ h₀⟩)
-  have hbound := hsize.trans (Nat.mul_le_mul_left _ ((card_le_card hsub).trans
-    (card_union_le _ _)))
-  rw [mul_add,← hdeg,add_mul] at hbound
-  exact (Nat.add_lt_add h₁ h₂).not_ge hbound
-
-end
-end CapSets
-
-namespace CapSets
-noncomputable section
-open Green68 MvPolynomial Finset Filter
-open scoped Classical
-variable {p k : ℕ} [hp : Fact p.Prime]
-
-lemma nonsingular_section {G : MvPolynomial (Fin 2) (ZMod p)}
-    {A : Finset (Fin 2 → ZMod p)} (D : ℕ) (B : Finset (Fin 2 → ZMod p))
-    (hpos : 0 < G.totalDegree) (hd : G.totalDegree < p)
-    (hsize : G.totalDegree*A.card ≤ D*B.card)
-    (hmin : ∀ H : MvPolynomial (Fin 2) (ZMod p), H ≠ 0 → 0 < H.totalDegree →
-      H.totalDegree < G.totalDegree →
-      D * (B.filter fun x => eval x H = 0).card < H.totalDegree * A.card) :
-    ∃ (i : Fin 2) (S : Finset (Fin 2 → ZMod p)), S ⊆ B ∧
-      A.card ≤ D*S.card ∧ ∀ x ∈ S, eval x (pderiv i G) ≠ 0 := by
-  obtain ⟨i,hi⟩ := some_gradient hd hpos
-  let H := pderiv i G
-  let T := B.filter fun x => eval x H = 0
-  let S := B.filter fun x => ¬ eval x H = 0
-  refine ⟨i,S,filter_subset _ _,?_,fun _ hx => (mem_filter.mp hx).2⟩
-  have hcut : D*T.card ≤ H.totalDegree*A.card := by
-    by_cases ht : T.Nonempty
-    · obtain ⟨a,ha⟩ := ht
-      exact (hmin H hi (pos_degree_of_zero hi (mem_filter.mp ha).2) (degree_drop hi)).le
-    rw [not_nonempty_iff_eq_empty.mp ht,card_empty,mul_zero]
-    exact Nat.zero_le _
-  have hl : (H.totalDegree+1)*A.card ≤ G.totalDegree*A.card :=
-    Nat.mul_le_mul_right _ (degree_drop hi)
-  have hc : T.card + S.card = B.card :=
-    card_filter_add_card_filter_not (s := B) (fun x => eval x H = 0)
-  have hm := hl.trans hsize
-  rw [← hc,mul_add,add_mul,one_mul] at hm
-  omega
-
-lemma smooth_extract {A : Finset (Fin 2 → ZMod p)}
-    {F : MvPolynomial (Fin 2) (ZMod p)} (hF : F ≠ 0) (hd : F.totalDegree < p)
-    (hA : A.Nonempty) (ha : ∀ x ∈ A, eval x F = 0) :
-    ∃ (G : MvPolynomial (Fin 2) (ZMod p)) (i : Fin 2) (B : Finset (Fin 2 → ZMod p)),
-      Irreducible G ∧ Irreducible (MvPolynomial.map
-        (algebraMap (ZMod p) (AlgebraicClosure (ZMod p))) G) ∧
-      G.totalDegree ≤ F.totalDegree ∧ B ⊆ A ∧ A.card ≤ F.totalDegree*B.card ∧
-      ∀ x ∈ B, eval x G = 0 ∧ eval x (pderiv i G) ≠ 0 := by
-  obtain ⟨G,T,hG,hp',ht,hT,hs,hz,hm⟩ := select_degree hF hA ha
-  obtain ⟨i,B,hB,hsize,hn⟩ := nonsingular_section _ T hp' (ht.trans_lt hd) hs (by
-    convert! hm using 1
-    congr!)
-  refine ⟨G,i,B,?_,absolute_section _ hA _ T hG hp' hs hz hm,ht,hB.trans hT,hsize,
-    fun x hx => ⟨hz x (hB hx),hn x hx⟩⟩
-  simpa [MvPolynomial.map_id] using absolute_section (ZMod p) hA _ T hG hp' hs hz hm
-
-end
-end CapSets
+  have b := (monomial_le_degreeOf i hm).trans (degreeOf_le_totalDegree F i)
+  rw [h, coeff_zero, Finsupp.sub_add_single_one_cancel hi, eq_comm, mul_eq_zero, ← Nat.cast_succ,
+    ZMod.natCast_eq_zero_iff, Finsupp.tsub_apply, Finsupp.single_eq_same] at a
+  exact a.elim (mem_support_iff.1 hm) (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
 
 theorem OMA.solution : OMA.R_Green68_green_68_variants_bounded_intersection_R1_H1_R1.H3 := by
-  exact fun _ _ _ _ => CapSets.smooth_extract
+  classical
+  rintro p _ A F hF hd ⟨x, hx⟩ ha
+  let P (m : ℕ) := ∃ G : MvPolynomial (Fin 2) (ZMod p), G ≠ 0 ∧ G.totalDegree ≤ m ∧ 0 < m ∧
+    m * #A ≤ F.totalDegree * #(A.filter fun x => eval x G = 0)
+  have hF' : P F.totalDegree := ⟨F, hF, le_rfl,
+    CapSets.pos_degree hF fun hu => (hu.map (eval x)).ne_zero (ha x hx), by rw [filter_true_of_mem ha]⟩
+  have he : ∃ m, P m := ⟨_, hF'⟩
+  obtain ⟨G, hG, hl, hm, hs⟩ := Nat.find_spec he
+  have hmin : ∀ H : MvPolynomial (Fin 2) (ZMod p), H ≠ 0 → ∀ n < Nat.find he, 0 < n →
+      H.totalDegree ≤ n → F.totalDegree * #(A.filter fun x => eval x H = 0) < n * #A :=
+    fun H hH n hn h0 hd => not_le.1 fun h => Nat.find_min he hn ⟨H, hH, hd, h0, h⟩
+  obtain ⟨y, hy⟩ :=
+    card_pos.1 (Nat.pos_of_mul_pos_left ((Nat.mul_pos hm (card_pos.2 ⟨x, hx⟩)).trans_le hs))
+  rw [mem_filter] at hy
+  set S := A.filter fun x => eval x G = 0
+  have key (L : Type) [Field L] [Algebra (ZMod p) L] :
+      Irreducible (map (algebraMap (ZMod p) L) G) := by
+    refine ⟨fun hu => (hu.map (eval _)).ne_zero ((map_eval _ y G).symm.trans
+      (by rw [hy.2, map_zero])), fun X Y hXY => ?_⟩
+    by_contra! h
+    obtain ⟨hX, hY⟩ := mul_ne_zero_iff.1 (hXY ▸ (map_ne_zero_iff _
+      (map_injective _ (algebraMap (ZMod p) L).injective)).2 hG : X * Y ≠ 0)
+    have px := CapSets.pos_degree hX h.1
+    have py := CapSets.pos_degree hY h.2
+    have h3 : X.totalDegree + Y.totalDegree ≤ Nat.find he := by
+      rw [← totalDegree_mul_of_isDomain hX hY, ← hXY]
+      exact (Finset.sup_mono (support_map_subset _ G)).trans hl
+    obtain ⟨U, hU, du, eU⟩ := CapSets.descend (K := ZMod p) hX
+    obtain ⟨V, hV, dv, eV⟩ := CapSets.descend (K := ZMod p) hY
+    have hsub : S ⊆ A.filter (fun x => eval x U = 0) ∪ A.filter fun x => eval x V = 0 :=
+      fun a ha => by
+        obtain ⟨h1, h2⟩ := mem_filter.1 ha
+        have := map_eval (algebraMap _ L) a G
+        rw [h2, map_zero, hXY, map_mul] at this
+        exact mem_union.2 ((mul_eq_zero.1 this.symm).imp (mem_filter.2 ⟨h1, eU a ·⟩)
+          (mem_filter.2 ⟨h1, eV a ·⟩))
+    linarith [hmin U hU _ (by omega) px du, hmin V hV _ (by omega) py dv,
+      Nat.mul_le_mul_left F.totalDegree ((card_le_card hsub).trans (card_union_le _ _)),
+      Nat.mul_le_mul_right #A h3]
+  have hGF := hl.trans (Nat.find_min' he hF')
+  obtain ⟨i, hi⟩ := CapSets.some_gradient (hGF.trans_lt hd)
+    (CapSets.pos_degree hG fun hu => (hu.map (eval y)).ne_zero hy.2)
+  have h4 := CapSets.degree_drop hi
+  set T := A.filter fun x => eval x (pderiv i G) = 0
+  have hcut : F.totalDegree * #T ≤ (pderiv i G).totalDegree * #A := by
+    obtain h | ⟨a, ha⟩ := T.eq_empty_or_nonempty
+    · simp [h]
+    exact (hmin _ hi _ (by omega)
+      (CapSets.pos_degree hi fun hu => (hu.map (eval a)).ne_zero (mem_filter.1 ha).2) le_rfl).le
+  refine ⟨G, i, S \ T, by simpa [map_id] using key (ZMod p), key _, hGF,
+    sdiff_subset.trans (filter_subset _ _), ?_, fun x hx => by simp [S, T] at hx; tauto⟩
+  linarith [Nat.mul_le_mul_left F.totalDegree (card_le_card_sdiff_add_card (s := S) (t := T)),
+    Nat.mul_le_mul_right #A (h4.trans_le hl)]
+
+end
