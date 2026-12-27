@@ -1,18 +1,14 @@
 import OMAStatements.S_mo_314980
 
-open OMA.S_mo_314980
-
 namespace OMA.P314980
 
-section General
+open OMA.S_mo_314980
+
 variable (X : OMA.S_mo_314980.SSet)
 
 theorem bd_single (n : ℕ) (x : X.X (n + 1)) (r : ℤ) :
     X.bd n (Finsupp.single x r) = ∑ i ∈ Finset.range (n + 2), (-1 : ℤ) ^ i • Finsupp.single (X.d i x) r := by
-  unfold OMA.S_mo_314980.SSet.bd
-  rw [LinearMap.sum_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [LinearMap.smul_apply, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+  simp [OMA.S_mo_314980.SSet.bd]
 
 theorem bd_bd (n : ℕ) (c : X.Chain (n + 2)) : X.bd n (X.bd (n + 1) c) = 0 := by
   have h : (X.bd n).comp (X.bd (n + 1)) = 0 := by
@@ -23,26 +19,22 @@ theorem bd_bd (n : ℕ) (c : X.Chain (n + 2)) : X.bd n (X.bd (n + 1) c) = 0 := b
     refine Finset.sum_involution
       (fun p _ => if p.2 < p.1 then (p.2, p.1 - 1) else (p.2 + 1, p.1)) ?_ ?_ ?_ ?_
     · rintro ⟨j, i⟩ hp
-      rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp
-      simp only at hp ⊢
+      simp only [Finset.mem_product, Finset.mem_range] at hp ⊢
       split_ifs with h
       · simp only
         rw [X.d_d i j x h (by omega)]
         obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-        rw [Nat.add_sub_cancel, ← add_smul]
-        rw [show (-1 : ℤ) ^ (k + 1) * (-1) ^ i + (-1) ^ i * (-1) ^ k = 0 by ring, zero_smul]
+        rw [Nat.add_sub_cancel, ← add_smul, show (-1 : ℤ) ^ (k + 1) * (-1) ^ i + (-1) ^ i * (-1) ^ k = 0 by ring,
+          zero_smul]
       · simp only
-        rw [X.d_d j (i + 1) x (by omega) (by omega), Nat.add_sub_cancel, ← add_smul]
-        rw [show (-1 : ℤ) ^ j * (-1) ^ i + (-1) ^ (i + 1) * (-1) ^ j = 0 by ring, zero_smul]
-    · rintro ⟨j, i⟩ hp _ h
+        rw [X.d_d j (i + 1) x (by omega) (by omega), Nat.add_sub_cancel, ← add_smul,
+          show (-1 : ℤ) ^ j * (-1) ^ i + (-1) ^ (i + 1) * (-1) ^ j = 0 by ring, zero_smul]
+    · rintro ⟨j, i⟩ _ _ h
       simp only at h
-      split_ifs at h with h1
-      · have h2 := congrArg Prod.fst h; simp only at h2; omega
-      · have h2 := congrArg Prod.fst h; simp only at h2; omega
+      split_ifs at h <;> simp only [Prod.mk.injEq] at h <;> omega
     · rintro ⟨j, i⟩ hp
-      rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp
-      simp only at hp ⊢
-      split_ifs with h <;> rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] <;> simp only <;> omega
+      simp only [Finset.mem_product, Finset.mem_range] at hp ⊢
+      split_ifs <;> simp only <;> omega
     · rintro ⟨j, i⟩ hp
       simp only
       by_cases h : i < j
@@ -55,9 +47,8 @@ theorem bd_bd (n : ℕ) (c : X.Chain (n + 2)) : X.bd n (X.bd (n + 1) c) = 0 := b
   exact LinearMap.congr_fun h c
 
 theorem single_D {n : ℕ} {y : X.X n} (h : X.Degenerate n y) (r : ℤ) : Finsupp.single y r ∈ X.D n := by
-  have h1 : Finsupp.single y (1 : ℤ) ∈ X.D n := Submodule.subset_span ⟨y, h, rfl⟩
-  have h2 := (X.D n).smul_mem r h1
-  rwa [Finsupp.smul_single, smul_eq_mul, mul_one] at h2
+  rw [← Finsupp.smul_single_one]
+  exact (X.D n).smul_mem r (Submodule.subset_span ⟨y, h, rfl⟩)
 
 theorem bd_D (n : ℕ) : X.D (n + 1) ≤ (X.D n).comap (X.bd n) := by
   refine Submodule.span_le.2 ?_
@@ -113,18 +104,9 @@ theorem basis (n : ℕ) : Nonempty ((X.Chain n ⧸ X.D n) ≃ₗ[ℤ] ({y : X.X 
   have hk : LinearMap.ker f = X.D n := by
     ext c
     rw [mem_D_iff, LinearMap.mem_ker]
-    constructor
-    · intro h y hy
-      exact DFunLike.congr_fun h (⟨y, hy⟩ : {y : X.X n // ¬ X.Degenerate n y})
-    · intro h
-      ext y
-      exact h y.1 y.2
-  have hs : Function.Surjective f := by
-    intro g
-    refine ⟨Finsupp.mapDomain Subtype.val g, ?_⟩
-    ext y
-    exact Finsupp.mapDomain_apply Subtype.val_injective g y
-  exact ⟨(Submodule.quotEquivOfEq _ _ hk.symm).trans (f.quotKerEquivOfSurjective hs)⟩
+    exact ⟨fun h y hy => DFunLike.congr_fun h ⟨y, hy⟩, fun h => Finsupp.ext fun y => h y.1 y.2⟩
+  exact ⟨(Submodule.quotEquivOfEq _ _ hk.symm).trans (f.quotKerEquivOfSurjective fun g =>
+    ⟨Finsupp.mapDomain Subtype.val g, Finsupp.ext fun y => Finsupp.mapDomain_apply Subtype.val_injective g y⟩)⟩
 
 /-- a way to compute homology -/
 theorem compute {n : ℕ} {V : Type} [AddCommGroup V] [Module ℤ V] (f : X.Chain n →ₗ[ℤ] V)
@@ -133,76 +115,25 @@ theorem compute {n : ℕ} {V : Type} [AddCommGroup V] [Module ℤ V] (f : X.Chai
   let g : X.cycles n →ₗ[ℤ] V := f.comp (X.cycles n).subtype
   have hk : LinearMap.ker g = (X.boundaries n).submoduleOf (X.cycles n) := by
     ext c
-    exact ⟨fun h => h2 c.1 c.2 h, fun h => h1 c.1 h⟩
-  have hs : Function.Surjective g := fun v => by
+    exact ⟨h2 c.1 c.2, h1 c.1⟩
+  exact ⟨(Submodule.quotEquivOfEq _ _ hk.symm).trans (g.quotKerEquivOfSurjective fun v => by
     obtain ⟨c, hc, hv⟩ := h3 v
-    exact ⟨⟨c, hc⟩, hv⟩
-  exact ⟨(Submodule.quotEquivOfEq _ _ hk.symm).trans (g.quotKerEquivOfSurjective hs)⟩
-
-end General
+    exact ⟨⟨c, hc⟩, hv⟩)⟩
 
 /-! ### the circle -/
 
-theorem d_val {n : ℕ} (i : ℕ) (c : Circle (n + 1)) : (Circle.d i c).1 =
-    if (if i < c.1 then c.1 - 1 else c.1) ≤ n then (if i < c.1 then c.1 - 1 else c.1) else 0 := by
+theorem d_val {n : ℕ} (i : ℕ) (c : Circle (n + 1)) :
+    (Circle.d i c).1 = if i < c.1 then c.1 - 1 else if c.1 ≤ n then c.1 else 0 := by
+  have := c.2
   unfold Circle.d
-  by_cases h : (if i < c.1 then c.1 - 1 else c.1) ≤ n
-  · rw [dif_pos h, if_pos h]
-  · rw [dif_neg h, if_neg h]
+  split_ifs <;> first | rfl | omega
 
-theorem s_val {n : ℕ} (i : ℕ) (c : Circle n) : (Circle.s i c).1 = if i < c.1 then c.1 + 1 else c.1 := rfl
-
-theorem c_dd {n : ℕ} (i j : ℕ) (x : Circle (n + 2)) (h : i < j) (h' : j ≤ n + 2) :
-    Circle.d i (Circle.d j x) = Circle.d (j - 1) (Circle.d i x) := by
-  apply Subtype.ext
-  have := x.2
-  simp only [d_val]
-  split_ifs <;> omega
-
-theorem c_ds_lt {n : ℕ} (i j : ℕ) (x : Circle (n + 1)) (h : i < j) (h' : j ≤ n + 1) :
-    Circle.d i (Circle.s j x) = Circle.s (j - 1) (Circle.d i x) := by
-  apply Subtype.ext
-  have := x.2
-  simp only [d_val, s_val]
-  split_ifs <;> omega
-
-theorem c_ds_self {n : ℕ} (j : ℕ) (x : Circle n) (h : j ≤ n) : Circle.d j (Circle.s j x) = x := by
-  apply Subtype.ext
-  have := x.2
-  simp only [d_val, s_val]
-  split_ifs <;> omega
-
-theorem c_ds_succ {n : ℕ} (j : ℕ) (x : Circle n) (h : j ≤ n) : Circle.d (j + 1) (Circle.s j x) = x := by
-  apply Subtype.ext
-  have := x.2
-  simp only [d_val, s_val]
-  split_ifs <;> omega
-
-theorem c_ds_gt {n : ℕ} (i j : ℕ) (x : Circle (n + 1)) (h : j + 1 < i) (h' : i ≤ n + 2) :
-    Circle.d i (Circle.s j x) = Circle.s j (Circle.d (i - 1) x) := by
-  apply Subtype.ext
-  have := x.2
-  simp only [d_val, s_val]
-  split_ifs <;> omega
-
-theorem c_ss {n : ℕ} (i j : ℕ) (x : Circle n) (h : i ≤ j) (h' : j ≤ n) :
-    Circle.s i (Circle.s j x) = Circle.s (j + 1) (Circle.s i x) := by
-  apply Subtype.ext
-  have := x.2
-  simp only [s_val]
-  split_ifs <;> omega
-
-/-- the torus -/
-def T : OMA.S_mo_314980.SSet where
-  X n := Circle n × Circle n
-  d i x := (Circle.d i x.1, Circle.d i x.2)
-  s i x := (Circle.s i x.1, Circle.s i x.2)
-  d_d i j x h h' := Prod.ext (c_dd i j x.1 h h') (c_dd i j x.2 h h')
-  d_s_lt i j x h h' := Prod.ext (c_ds_lt i j x.1 h h') (c_ds_lt i j x.2 h h')
-  d_s_self j x h := Prod.ext (c_ds_self j x.1 h) (c_ds_self j x.2 h)
-  d_s_succ j x h := Prod.ext (c_ds_succ j x.1 h) (c_ds_succ j x.2 h)
-  d_s_gt i j x h h' := Prod.ext (c_ds_gt i j x.1 h h') (c_ds_gt i j x.2 h h')
-  s_s i j x h h' := Prod.ext (c_ss i j x.1 h h') (c_ss i j x.2 h h')
+set_option maxHeartbeats 2000000 in
+/-- the torus: the simplicial identities hold coordinatewise, by cases on the numbers of zeros -/
+def T : OMA.S_mo_314980.SSet := by
+  refine ⟨fun n => Circle n × Circle n, fun i x => (Circle.d i x.1, Circle.d i x.2),
+    fun i x => (Circle.s i x.1, Circle.s i x.2), ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+  simp only [Prod.forall, Subtype.forall] <;> intros <;> ext <;> simp only [d_val, Circle.s] <;> split_ifs <;> omega
 
 /-- the simplex with given numbers of zeros -/
 def mk {n : ℕ} (a b : ℕ) (ha : a ≤ n := by omega) (hb : b ≤ n := by omega) : T.X n := (⟨a, ha⟩, ⟨b, hb⟩)
@@ -217,111 +148,74 @@ theorem mk_inj {n a b a' b' : ℕ} {ha : a ≤ n} {hb : b ≤ n} {ha' : a' ≤ n
     exact ⟨congrArg (fun p : Circle n × Circle n => p.1.1) h, congrArg (fun p : Circle n × Circle n => p.2.1) h⟩
   · rintro ⟨rfl, rfl⟩; rfl
 
-/-- a simplex is degenerate if one of the n steps is not used by the two numbers -/
-theorem deg_of {n : ℕ} (x : T.X (n + 1)) (t : ℕ) (h1 : 1 ≤ t) (h2 : t ≤ n + 1) (h3 : x.1.1 ≠ t) (h4 : x.2.1 ≠ t) :
-    T.Degenerate (n + 1) x := by
-  have hx := x.1.2
-  have hy := x.2.2
-  refine ⟨t - 1, by omega, mk (if x.1.1 < t then x.1.1 else x.1.1 - 1) (if x.2.1 < t then x.2.1 else x.2.1 - 1)
-    (by split_ifs <;> omega) (by split_ifs <;> omega), ?_⟩
-  refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-  · show (if t - 1 < (if x.1.1 < t then x.1.1 else x.1.1 - 1) then (if x.1.1 < t then x.1.1 else x.1.1 - 1) + 1
-      else (if x.1.1 < t then x.1.1 else x.1.1 - 1)) = x.1.1
-    split_ifs <;> omega
-  · show (if t - 1 < (if x.2.1 < t then x.2.1 else x.2.1 - 1) then (if x.2.1 < t then x.2.1 else x.2.1 - 1) + 1
-      else (if x.2.1 < t then x.2.1 else x.2.1 - 1)) = x.2.1
-    split_ifs <;> omega
+/-- there is only one vertex -/
+theorem u0 (a b : T.X 0) : a = b :=
+  Prod.ext (Subtype.ext (by have := a.1.2; have := b.1.2; omega)) (Subtype.ext (by have := a.2.2; have := b.2.2; omega))
 
+/-- a simplex is degenerate iff one of the n steps is not used by the two numbers; then it is s (d x) -/
 theorem deg_iff {n : ℕ} (x : T.X (n + 1)) :
     T.Degenerate (n + 1) x ↔ ∃ t, 1 ≤ t ∧ t ≤ n + 1 ∧ x.1.1 ≠ t ∧ x.2.1 ≠ t := by
+  have := x.1.2
+  have := x.2.2
   constructor
   · rintro ⟨j, hj, y, rfl⟩
-    refine ⟨j + 1, by omega, by omega, ?_, ?_⟩
-    · show (if j < y.1.1 then y.1.1 + 1 else y.1.1) ≠ j + 1
-      split_ifs <;> omega
-    · show (if j < y.2.1 then y.2.1 + 1 else y.2.1) ≠ j + 1
-      split_ifs <;> omega
+    refine ⟨j + 1, by omega, by omega, ?_, ?_⟩ <;> simp only [T, Circle.s] <;> split_ifs <;> omega
   · rintro ⟨t, h1, h2, h3, h4⟩
-    exact deg_of x t h1 h2 h3 h4
+    refine ⟨t - 1, by omega, T.d (t - 1) x, Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)⟩ <;>
+      simp only [T, d_val, Circle.s] <;> split_ifs <;> omega
 
 theorem deg_high (n : ℕ) (hn : 3 ≤ n) (y : T.X n) : T.Degenerate n y := by
   obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [deg_iff]
   by_cases h1 : y.1.1 ≠ 1 ∧ y.2.1 ≠ 1
-  · exact ⟨1, by omega, by omega, h1.1, h1.2⟩
-  · by_cases h2 : y.1.1 ≠ 2 ∧ y.2.1 ≠ 2
-    · exact ⟨2, by omega, by omega, h2.1, h2.2⟩
-    · exact ⟨3, by omega, by omega, by omega, by omega⟩
+  · exact ⟨1, by omega, by omega, h1⟩
+  by_cases h2 : y.1.1 ≠ 2 ∧ y.2.1 ≠ 2
+  · exact ⟨2, by omega, by omega, h2⟩
+  exact ⟨3, by omega, by omega, by omega, by omega⟩
 
 theorem nd1 (y : T.X 1) : ¬ T.Degenerate 1 y ↔ y = mk 1 0 ∨ y = mk 0 1 ∨ y = mk 1 1 := by
   have h1 := y.1.2
   have h2 := y.2.2
   rw [deg_iff, mk_eta y, mk_inj, mk_inj, mk_inj]
+  simp only [mk]
   constructor
   · intro h
     by_contra hn
-    exact h ⟨1, by omega, by omega, by show y.1.1 ≠ 1; omega, by show y.2.1 ≠ 1; omega⟩
+    exact h ⟨1, by omega, by omega, by omega, by omega⟩
   · rintro h ⟨t, h3, h4, h5, h6⟩
-    change y.1.1 ≠ t at h5
-    change y.2.1 ≠ t at h6
     omega
 
 theorem nd2 (y : T.X 2) : ¬ T.Degenerate 2 y ↔ y = mk 1 2 ∨ y = mk 2 1 := by
   have h1 := y.1.2
   have h2 := y.2.2
   rw [deg_iff, mk_eta y, mk_inj, mk_inj]
+  simp only [mk]
   constructor
   · intro h
     by_contra hn
     by_cases h3 : y.1.1 ≠ 1 ∧ y.2.1 ≠ 1
-    · exact h ⟨1, by omega, by omega, h3.1, h3.2⟩
-    · exact h ⟨2, by omega, by omega, by show y.1.1 ≠ 2; omega, by show y.2.1 ≠ 2; omega⟩
+    · exact h ⟨1, by omega, by omega, h3⟩
+    · exact h ⟨2, by omega, by omega, by omega, by omega⟩
   · rintro h ⟨t, h3, h4, h5, h6⟩
-    change y.1.1 ≠ t at h5
-    change y.2.1 ≠ t at h6
     omega
 
-theorem card0 : Nat.card {y : T.X 0 // ¬ T.Degenerate 0 y} = 1 := by
-  rw [Nat.card_eq_one_iff_unique]
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩, ⟨mk 0 0, id⟩⟩
-  have h1 := a.1.1.2
-  have h2 := a.1.2.2
-  have h3 := b.1.1.2
-  have h4 := b.1.2.2
-  rw [mk_eta a.1, mk_eta b.1, mk_inj]
-  omega
+theorem card0 : Nat.card {y : T.X 0 // ¬ T.Degenerate 0 y} = 1 :=
+  Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => Subtype.ext (u0 _ _)⟩, ⟨mk 0 0, id⟩⟩
 
 theorem card1 : Nat.card {y : T.X 1 // ¬ T.Degenerate 1 y} = 3 := by
-  classical
-  have h : {y : T.X 1 | ¬ T.Degenerate 1 y} = (({mk 1 0, mk 0 1, mk 1 1} : Finset (T.X 1)) : Set (T.X 1)) := by
-    ext y
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
-    exact nd1 y
-  have h2 : Nat.card {y : T.X 1 // ¬ T.Degenerate 1 y} = Set.ncard {y : T.X 1 | ¬ T.Degenerate 1 y} := rfl
-  rw [h2, h, Set.ncard_coe_finset, Finset.card_eq_three]
-  refine ⟨_, _, _, ?_, ?_, ?_, rfl⟩ <;> rw [Ne, mk_inj] <;> omega
+  show Set.ncard {y | ¬ T.Degenerate 1 y} = 3
+  refine Set.ncard_eq_three.2 ⟨_, _, _, ?_, ?_, ?_, Set.ext nd1⟩ <;> rw [Ne, mk_inj] <;> omega
 
 theorem card2 : Nat.card {y : T.X 2 // ¬ T.Degenerate 2 y} = 2 := by
-  classical
-  have h : {y : T.X 2 | ¬ T.Degenerate 2 y} = (({mk 1 2, mk 2 1} : Finset (T.X 2)) : Set (T.X 2)) := by
-    ext y
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
-    exact nd2 y
-  have h2 : Nat.card {y : T.X 2 // ¬ T.Degenerate 2 y} = Set.ncard {y : T.X 2 | ¬ T.Degenerate 2 y} := rfl
-  rw [h2, h, Set.ncard_coe_finset, Finset.card_eq_two]
-  refine ⟨_, _, ?_, rfl⟩
+  show Set.ncard {y | ¬ T.Degenerate 2 y} = 2
+  refine Set.ncard_eq_two.2 ⟨_, _, ?_, Set.ext nd2⟩
   rw [Ne, mk_inj]; omega
 
 /-! ### homology of the torus -/
 
 theorem bd1 (y : T.X 1) (r : ℤ) : T.bd 0 (Finsupp.single y r) = 0 := by
-  rw [bd_single, Finset.sum_range_succ, Finset.sum_range_one]
-  have h : T.d 1 y = T.d 0 y := by
-    refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · exact (Nat.le_zero.1 (T.d 1 y).1.2).trans (Nat.le_zero.1 (T.d 0 y).1.2).symm
-    · exact (Nat.le_zero.1 (T.d 1 y).2.2).trans (Nat.le_zero.1 (T.d 0 y).2.2).symm
-  rw [h, pow_zero, pow_one, ← add_smul]
-  norm_num
+  rw [bd_single, Finset.sum_range_succ, Finset.sum_range_one, u0 (T.d 1 y) (T.d 0 y)]
+  simp
 
 theorem bd1_zero : T.bd 0 = 0 := Finsupp.lhom_ext fun y r => bd1 y r
 
@@ -346,14 +240,8 @@ theorem H0 : Nonempty (T.H 0 ≃ₗ[ℤ] ℤ) := by
       · rintro _ ⟨y, hy, -⟩; exact hy.elim
     rw [(Submodule.mem_bot ℤ).1 (h hc), map_zero]
   · intro c _ hc
-    have : c = 0 := by
-      ext y
-      have h : y = mk 0 0 := by
-        have h1 := y.1.2
-        have h2 := y.2.2
-        rw [mk_eta y, mk_inj]; omega
-      rw [h]; exact hc
-    rw [this]; exact Submodule.zero_mem _
+    rw [show c = 0 from Finsupp.ext fun y => by rw [u0 y (mk 0 0)]; exact hc]
+    exact Submodule.zero_mem _
   · intro v
     exact ⟨Finsupp.single (mk 0 0) v, trivial, Finsupp.single_eq_same⟩
 
@@ -381,6 +269,17 @@ theorem wind_bd (y : T.X 2) (r : ℤ) : wind (T.bd 1 (Finsupp.single y r)) = 0 :
   · show r * ((Circle.d 0 y.2).1 : ℤ) - r * (Circle.d 1 y.2).1 + r * (Circle.d 2 y.2).1 = 0
     linear_combination r * h2
 
+theorem wind_mk {a b : ℕ} {ha hb} (r : ℤ) : wind (Finsupp.single (mk a b ha hb) r) = (r * a, r * b) :=
+  wind_single _ r
+
+/-- degenerate edges have winding numbers zero -/
+theorem wind_D {y : T.X 1} (hy : T.Degenerate 1 y) (r : ℤ) : wind (Finsupp.single y r) = 0 := by
+  have := y.1.2
+  have := y.2.2
+  obtain ⟨t, _, _, _, _⟩ := (deg_iff y).1 hy
+  rw [wind_single, show y.1.1 = 0 by omega, show y.2.1 = 0 by omega]
+  simp
+
 theorem H1 : Nonempty (T.H 1 ≃ₗ[ℤ] ℤ × ℤ) := by
   refine compute T wind ?_ ?_ ?_
   · have h : T.boundaries 1 ≤ LinearMap.ker wind := by
@@ -388,13 +287,7 @@ theorem H1 : Nonempty (T.H 1 ≃ₗ[ℤ] ℤ × ℤ) := by
       · rw [LinearMap.range_le_ker_iff]
         exact Finsupp.lhom_ext fun y r => wind_bd y r
       · rintro _ ⟨y, hy, rfl⟩
-        have h1 := y.1.2
-        have h2 := y.2.2
-        rw [deg_iff] at hy
-        obtain ⟨t, h3, h4, h5, h6⟩ := hy
-        show wind _ = 0
-        rw [wind_single, show y.1.1 = 0 by omega, show y.2.1 = 0 by omega]
-        simp
+        exact wind_D hy 1
     exact fun c hc => h hc
   · have key : ∀ c : T.Chain 1, c - Finsupp.single (mk 1 0) (wind c).1 - Finsupp.single (mk 0 1) (wind c).2 ∈
         T.boundaries 1 := by
@@ -407,32 +300,17 @@ theorem H1 : Nonempty (T.H 1 ≃ₗ[ℤ] ℤ × ℤ) := by
         convert this using 1
         abel
       | single y r =>
-        rw [wind_single]
         by_cases hy : T.Degenerate 1 y
-        · have h1 := y.1.2
-          have h2 := y.2.2
-          have hy' := (deg_iff y).1 hy
-          obtain ⟨t, h3, h4, h5, h6⟩ := hy'
-          rw [show y.1.1 = 0 by omega, show y.2.1 = 0 by omega]
-          simp only [Nat.cast_zero, mul_zero, Finsupp.single_zero, sub_zero]
+        · rw [wind_D hy]
+          simp only [Prod.fst_zero, Prod.snd_zero, Finsupp.single_zero, sub_zero]
           exact Submodule.mem_sup_right (single_D T hy r)
-        · rcases (nd1 y).1 hy with rfl | rfl | rfl
-          · show Finsupp.single (mk 1 0) r - Finsupp.single (mk 1 0) (r * ((1 : ℕ) : ℤ)) -
-              Finsupp.single (mk 0 1) (r * ((0 : ℕ) : ℤ)) ∈ T.boundaries 1
-            rw [Nat.cast_one, Nat.cast_zero, mul_one, mul_zero, Finsupp.single_zero, sub_self, sub_zero]
-            exact Submodule.zero_mem _
-          · show Finsupp.single (mk 0 1) r - Finsupp.single (mk 1 0) (r * ((0 : ℕ) : ℤ)) -
-              Finsupp.single (mk 0 1) (r * ((1 : ℕ) : ℤ)) ∈ T.boundaries 1
-            rw [Nat.cast_one, Nat.cast_zero, mul_one, mul_zero, Finsupp.single_zero, sub_zero, sub_self]
-            exact Submodule.zero_mem _
-          · refine Submodule.mem_sup_left ⟨-Finsupp.single (mk 1 2) r, ?_⟩
-            rw [map_neg, bd_s]
-            simp only [mk, Nat.cast_one, mul_one]
-            abel
-    intro c _ hc
-    have := key c
-    rw [hc] at this
-    simpa using this
+        rcases (nd1 y).1 hy with rfl | rfl | rfl <;> rw [wind_mk]
+        iterate 2 simp
+        refine Submodule.mem_sup_left ⟨-Finsupp.single (mk 1 2) r, ?_⟩
+        rw [map_neg, bd_s]
+        simp only [Nat.cast_one, mul_one]
+        abel
+    exact fun c _ hc => by simpa [hc] using key c
   · intro v
     refine ⟨Finsupp.single (mk 1 0) v.1 + Finsupp.single (mk 0 1) v.2, ?_, ?_⟩
     · show T.bd 0 _ ∈ T.D 0
@@ -470,9 +348,9 @@ theorem H2 : Nonempty (T.H 2 ≃ₗ[ℤ] ℤ) := by
           have e2 : (mk 1 0 : T.X 1) ≠ mk 1 1 := by rw [Ne, mk_inj]; omega
           rcases (nd2 y).1 hy with rfl | rfl
           · rw [bd_s]
-            simp [Finsupp.single_apply, e1, e2, hne.symm]
+            simp [e1, e2, hne.symm]
           · rw [bd_t]
-            simp [Finsupp.single_apply, e1, e2, hne]
+            simp [e1, e2, hne]
     have h1 : (T.bd 1 c) (mk 1 1) = 0 := (mem_D_iff T _).1 hc _ ((nd1 _).2 (Or.inr (Or.inr rfl)))
     rw [key] at h1
     have h0' : c (mk 1 2) = 0 := h0
@@ -485,13 +363,12 @@ theorem H2 : Nonempty (T.H 2 ≃ₗ[ℤ] ℤ) := by
       rw [map_sub, bd_s, bd_t]
       convert Submodule.zero_mem _ using 1
       abel
-    · show (Finsupp.single (mk 1 2) v - Finsupp.single (mk 2 1) v : T.Chain 2) (mk 1 2) = v
-      rw [Finsupp.sub_apply, Finsupp.single_eq_same, Finsupp.single_apply, if_neg hne, sub_zero]
+    · simp [hne]
 
 theorem Hhigh (n : ℕ) (hn : 3 ≤ n) : Subsingleton (T.H n) := by
   rw [Submodule.Quotient.subsingleton_iff, eq_top_iff]
   intro c _
-  refine Submodule.mem_sup_right (((mem_D_iff T c.1).2 fun y hy => absurd (deg_high n hn y) hy))
+  exact Submodule.mem_sup_right ((mem_D_iff T c.1).2 fun y hy => absurd (deg_high n hn y) hy)
 
 end OMA.P314980
 
