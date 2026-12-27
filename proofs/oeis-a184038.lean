@@ -1,681 +1,261 @@
 import OMAStatements.S_oeis_a184038
 
-namespace OMA.S_oeis_a184038
 
-open PowerSeries Finset
+/-!
+A184038: arrays with n+1 rows of width 9 over 4 values, all 2 X 2 blocks with the same four values. Write e(p) for the
+pairs of neighbours in a row p. The blocks are the same exactly when the first two rows p, q fit together (R p q) and
+every row has the same pairs as the row two above it (per). So the count is the sum over fitting p, q of
+N(p)^i N(q)^j, with i and j the numbers of later rows of each kind and N(p) the number of rows with the pairs of p
+(seq). N(p) is 2 for the rows x, y, x, y, ... with x and y different and 1 for all others (N). The number of fitting
+p, q comes from the same theorem applied to the columns (two), and this gives the closed form (card).
 
-abbrev P := Fin 4 × Fin 4
-abbrev P4 := Fin 4 × Fin 4 × Fin 4 × Fin 4
-abbrev M := Multiset (Fin 4)
-abbrev A (n : ℕ) := Fin (n + 1) → Fin 9 → Fin 4
-abbrev S (n : ℕ) := Finset (A n)
+It replaces a longer proof of the same statement in this repository. Apache License 2.0.
+-/
 
+open OMA.S_oeis_a184038 PowerSeries
 
+/-- The pairs of neighbours in a row. -/
+private def e (p : Fin 9 → Fin 4) (j : Fin 8) : Multiset (Fin 4) := {p j.castSucc, p j.succ}
 
-/-! ### Multisets of two and four values -/
+/-- Two rows whose blocks all have the same values. -/
+private def R (p q : Fin 9 → Fin 4) : Prop := ∀ j, e p j + e q j = e p 0 + e q 0
 
-set_option maxHeartbeats 4000000 in
-lemma canc_h : ∀ a x b y e g : Fin 4,
-    ({a, x, b, y} : M) = {x, e, y, g} → ({a, b} : M) = {e, g} := by
-  decide +kernel
+private instance : DecidableRel R := fun p q => by unfold R; infer_instance
 
-set_option maxHeartbeats 4000000 in
-lemma canc_v : ∀ a x b y e g : Fin 4,
-    ({a, x, b, y} : M) = {b, y, e, g} → ({a, x} : M) = {e, g} := by
-  decide +kernel
+/-- The row x, y, x, y, ... -/
+private def z (x y : Fin 4) (j : Fin 9) : Fin 4 := if j.val % 2 = 0 then x else y
 
-set_option maxHeartbeats 4000000 in
-lemma uncanc_h : ∀ a x b y e g : Fin 4,
-    ({a, b} : M) = {e, g} → ({a, x, b, y} : M) = {x, e, y, g} := by
-  decide +kernel
-
-set_option maxHeartbeats 4000000 in
-lemma uncanc_v : ∀ a x b y e g : Fin 4,
-    ({a, x} : M) = {e, g} → ({a, x, b, y} : M) = {b, y, e, g} := by
-  decide +kernel
-
-lemma pair_left : ∀ a b c : Fin 4, ({a, b} : M) = {a, c} → b = c := by
-  decide +kernel
-
-lemma pair_right : ∀ a b c : Fin 4, ({a, b} : M) = {c, b} → a = c := by
-  decide +kernel
-
-lemma pair_swap : ∀ a b c d : Fin 4, ({a, b} : M) = {c, d} → c ≠ a →
-    c = b ∧ d = a := by
-  decide +kernel
-
-lemma pair_symm : ∀ a b : Fin 4, ({a, b} : M) = {b, a} := by
-  decide +kernel
-
-/-! ### The array read through natural-number indices -/
-
-/-- Entry (i, j) of the array, 0 outside it. -/
-def F {n : ℕ} (f : A n) (i j : ℕ) : Fin 4 :=
-  if h : i < n + 1 ∧ j < 9 then f ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
-
-lemma F_mk {n : ℕ} (f : A n) (i : Fin (n + 1)) (j : Fin 9) :
-    F f i j = f i j := by
-  simp [F, i.isLt, j.isLt]
-
-lemma blk_F {n : ℕ} (f : A n) (i : Fin n) (j : Fin 8) :
-    blk f i j = {F f i j, F f i (j + 1), F f (i + 1) j, F f (i + 1) (j + 1)} := by
-  simp only [blk, ← F_mk, Fin.val_castSucc, Fin.val_succ]
-
-/-- Horizontally adjacent subblocks agree: in two consecutive rows the columns j and j + 2 carry
-the same multiset. -/
-def Hc {n : ℕ} (f : A n) : Prop :=
-  ∀ i j : ℕ, i < n → j + 2 < 9 →
-    ({F f i j, F f (i + 1) j} : M) = {F f i (j + 2), F f (i + 1) (j + 2)}
-
-/-- Vertically adjacent subblocks agree: in two consecutive columns the rows i and i + 2 carry the
-same multiset. -/
-def Vc {n : ℕ} (f : A n) : Prop :=
-  ∀ i j : ℕ, i + 1 < n → j + 1 < 9 →
-    ({F f i j, F f i (j + 1)} : M) = {F f (i + 2) j, F f (i + 2) (j + 1)}
-
-/-- Every row has period 2. -/
-def RP {n : ℕ} (f : A n) : Prop :=
-  ∀ i j : ℕ, i ≤ n → j + 2 < 9 → F f i j = F f i (j + 2)
-
-/-- Every column has period 2. -/
-def CP {n : ℕ} (f : A n) : Prop :=
-  ∀ i j : ℕ, i + 1 < n → j < 9 → F f i j = F f (i + 2) j
-
-/-- All 2 X 2 subblocks carry the same multiset. -/
-def Valid {n : ℕ} (f : A n) : Prop :=
-  ∀ i i' : Fin n, ∀ j j' : Fin 8, blk f i j = blk f i' j'
-
-/-- The subblock multiset at natural-number indices. -/
-def B {n : ℕ} (f : A n) (i j : ℕ) : M :=
-  {F f i j, F f i (j + 1), F f (i + 1) j, F f (i + 1) (j + 1)}
-
-lemma valid_iff {n : ℕ} (f : A n) : Valid f ↔ Hc f ∧ Vc f := by
+private theorem per {M : Type} [AddCancelCommMonoid M] {n : ℕ} (u : Fin (n + 2) → M) :
+    (∀ i : Fin (n + 1), u i.castSucc + u i.succ = u 0 + u 1) ↔ ∀ i, u i = if i.val % 2 = 0 then u 0 else u 1 := by
   constructor
-  · intro hv
-    refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
-    · have e := hv ⟨i, hi⟩ ⟨i, hi⟩ ⟨j, by omega⟩ ⟨j + 1, by omega⟩
-      rw [blk_F, blk_F] at e
-      exact canc_h _ _ _ _ _ _ e
-    · have e := hv ⟨i, by omega⟩ ⟨i + 1, hi⟩ ⟨j, by omega⟩ ⟨j, by omega⟩
-      rw [blk_F, blk_F] at e
-      exact canc_v _ _ _ _ _ _ e
-  · rintro ⟨hh, hvv⟩
-    have hrow : ∀ i j, i < n → j < 8 → B f i j = B f i 0 := by
-      intro i j hi hj
-      induction j with
-      | zero => rfl
-      | succ j ih =>
-        rw [← ih (by omega)]
-        exact (uncanc_h _ _ _ _ _ _ (hh i j hi (by omega))).symm
-    have hcol : ∀ i, i < n → B f i 0 = B f 0 0 := by
-      intro i hi
-      induction i with
-      | zero => rfl
-      | succ i ih =>
-        rw [← ih (by omega)]
-        exact (uncanc_v _ _ _ _ _ _ (hvv i 0 hi (by omega))).symm
-    intro i i' j j'
-    rw [blk_F, blk_F]
-    change B f i j = B f i' j'
-    rw [hrow i j i.isLt j.isLt, hrow i' j' i'.isLt j'.isLt, hcol i i.isLt, hcol i' i'.isLt]
+  · rintro h ⟨i, hi⟩
+    induction i using Nat.twoStepInduction with
+    | zero => rfl
+    | one => rfl
+    | more i ih _ =>
+      have g := ih (by omega)
+      simp only [Nat.add_mod_right] at g ⊢
+      exact g ▸ add_left_cancel ((h ⟨i + 1, by omega⟩).trans ((h ⟨i, by omega⟩).symm.trans (add_comm _ _)))
+  · intro h i
+    rw [h i.castSucc, h i.succ]
+    rcases Nat.mod_two_eq_zero_or_one i with g | g <;> simp [g, Nat.add_mod, add_comm]
 
-/-! ### The dichotomy: all rows or all columns have period 2 -/
+private theorem seq {α β : Type} [Fintype α] [DecidableEq α] [DecidableEq β] (e : α → β) (r : α → α → Prop) [DecidableRel r] (n : ℕ) :
+    (Finset.univ.filter fun f : Fin (n + 2) → α => r (f 0) (f 1) ∧ ∀ i, e (f i) = if i.val % 2 = 0 then e (f 0) else e (f 1)).card =
+      ∑ p, ∑ q, if r p q then (Finset.univ.filter (e · = e p)).card ^ ((n + 1) / 2) * (Finset.univ.filter (e · = e q)).card ^ (n / 2) else 0 := by
+  rw [Finset.card_filter, ← (Fin.consEquiv fun _ => α).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [← (Fin.consEquiv fun _ => α).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  have h : (Fintype.piFinset fun i : Fin n => Finset.univ.filter fun x => e x = if i.val % 2 = 0 then e p else e q).card =
+      (Finset.univ.filter (e · = e p)).card ^ ((n + 1) / 2) * (Finset.univ.filter (e · = e q)).card ^ (n / 2) := by
+    rw [Fintype.card_piFinset]
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Fin.prod_univ_castSucc]
+      simp only [Fin.val_castSucc, Fin.val_last, ih]
+      rcases Nat.mod_two_eq_zero_or_one n with g | g
+      · rw [show (n + 1 + 1) / 2 = (n + 1) / 2 + 1 by omega, show (n + 1) / 2 = n / 2 by omega]
+        simp only [g, if_true]
+        ring
+      · rw [show (n + 1 + 1) / 2 = (n + 1) / 2 by omega, show (n + 1) / 2 = n / 2 + 1 by omega]
+        simp only [g, one_ne_zero, if_false]
+        ring
+  rw [← h, ← Finset.card_filter]
+  split_ifs with o
+  · refine congrArg _ (Finset.ext fun g => ?_)
+    rw [Finset.mem_filter, Fintype.mem_piFinset]
+    change (_ ∧ r p q ∧ ∀ i, e ((Fin.cons p (Fin.cons q g : Fin (n + 1) → α) : Fin (n + 2) → α) i) = if i.val % 2 = 0 then e p else e q) ↔ _
+    simp [Fin.forall_fin_succ, o, show ∀ i, (i + 1 + 1) % 2 = i % 2 by omega]
+  · exact Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun g _ k => o k.1)
 
-/-- Row i has period 2. -/
-def rp {n : ℕ} (f : A n) (i : ℕ) : Prop :=
-  ∀ j, j + 2 < 9 → F f i j = F f i (j + 2)
+private theorem pair : ∀ a b c d : Fin 4, ({a, b} : Multiset (Fin 4)) = {c, d} ↔ a = c ∧ b = d ∨ a = d ∧ b = c := by decide +kernel
 
-lemma rp_succ {n : ℕ} {f : A n} (hh : Hc f) (i : ℕ) (hi : i < n) :
-    rp f i ↔ rp f (i + 1) := by
-  constructor
-  · intro h j hj
-    have e := hh i j hi hj
-    rw [h j hj] at e
-    exact pair_left _ _ _ e
-  · intro h j hj
-    have e := hh i j hi hj
-    rw [h j hj] at e
-    exact pair_right _ _ _ e
-
-lemma rp_all {n : ℕ} {f : A n} (hh : Hc f) (i : ℕ) (hi : i ≤ n) :
-    rp f 0 ↔ rp f i := by
+private theorem same {p r : Fin 9 → Fin 4} (h : e r = e p) (h0 : r 0 = p 0) : r = p := by
+  refine funext fun ⟨i, hi⟩ => ?_
   induction i with
-  | zero => exact Iff.rfl
-  | succ i ih => exact (ih (by omega)).trans (rp_succ hh i (by omega))
+  | zero => exact h0
+  | succ i ih =>
+    have := (pair _ _ _ _).1 (congrFun h ⟨i, by omega⟩)
+    have := ih (by omega)
+    simp only [Fin.castSucc_mk, Fin.succ_mk] at *
+    grind
 
-lemma v_lemma {n : ℕ} {f : A n} (hv : Vc f) (i : ℕ) (hi : i + 1 < n)
-    (hnp : ¬ rp f i) : ∀ j, j < 9 → F f (i + 2) j = F f i j := by
-  have hp : ∀ j, j + 1 < 9 →
-      ({F f i j, F f i (j + 1)} : M) = {F f (i + 2) j, F f (i + 2) (j + 1)} :=
-    fun j hj => hv i j hi hj
-  by_cases h0 : F f (i + 2) 0 = F f i 0
-  · intro j hj
-    induction j with
-    | zero => exact h0
-    | succ j ih =>
-      have e := hp j (by omega)
-      rw [ih (by omega)] at e
-      exact (pair_left _ _ _ e).symm
-  · exfalso
-    apply hnp
-    have key : ∀ j, j + 1 < 9 → F f (i + 2) j = F f i (j + 1) ∧
-        F f (i + 2) (j + 1) = F f i j ∧ F f i j ≠ F f i (j + 1) := by
-      intro j hj
-      induction j with
-      | zero =>
-        obtain ⟨e1, e2⟩ := pair_swap _ _ _ _ (hp 0 (by omega)) h0
-        exact ⟨e1, e2, fun h => h0 (e1.trans h.symm)⟩
-      | succ j ih =>
-        obtain ⟨e1, e2, e3⟩ := ih (by omega)
-        have e := hp (j + 1) hj
-        rw [e2] at e
-        obtain ⟨e4, e5⟩ := pair_swap _ _ _ _ e e3
-        refine ⟨e2.trans e4, e5, fun h => e3 ?_⟩
-        rw [e4]
-        exact h.symm
-    intro j hj
-    have k1 := (key j (by omega)).2.1
-    have k2 := (key (j + 1) (by omega)).1
-    exact k1.symm.trans k2
+private theorem swap {p r : Fin 9 → Fin 4} (h : e r = e p) (h0 : r 0 ≠ p 0) : p 0 ≠ p 1 ∧ p = z (p 0) (p 1) ∧ r = z (p 1) (p 0) := by
+  have h1 : r 0 = p 1 := ((pair _ _ _ _).1 (congrFun h 0)).elim (fun k => absurd k.1 h0) (·.1)
+  have k (i : ℕ) (hi : i < 9) : p ⟨i, hi⟩ = z (p 0) (p 1) ⟨i, hi⟩ ∧ r ⟨i, hi⟩ = z (p 1) (p 0) ⟨i, hi⟩ := by
+    induction i with
+    | zero => exact ⟨rfl, h1⟩
+    | succ i ih =>
+      have := (pair _ _ _ _).1 (congrFun h ⟨i, by omega⟩)
+      have := ih (by omega)
+      have : i % 2 = 0 ∧ (i + 1) % 2 = 1 ∨ i % 2 = 1 ∧ (i + 1) % 2 = 0 := by omega
+      simp only [Fin.castSucc_mk, Fin.succ_mk, z] at *
+      grind
+  exact ⟨fun g => h0 (h1.trans g.symm), funext fun i => (k i i.2).1, funext fun i => (k i i.2).2⟩
 
-lemma dichotomy {n : ℕ} {f : A n} (hh : Hc f) (hv : Vc f) :
-    RP f ∨ CP f := by
-  by_cases h : rp f 0
-  · left
-    intro i j hi hj
-    exact (rp_all hh i hi).1 h j hj
-  · right
-    intro i j hi hj
-    exact (v_lemma hv i hi (fun hr => h ((rp_all hh i (by omega)).2 hr)) j hj).symm
+private theorem e_z (x y : Fin 4) (j) : e (z x y) j = {x, y} := by
+  rcases Nat.mod_two_eq_zero_or_one j with g | g <;> simp [e, z, g, Nat.add_mod]
+  all_goals exact Multiset.pair_comm y x
 
-lemma RP_Hc {n : ℕ} {f : A n} (h : RP f) : Hc f := by
-  intro i j hi hj
-  rw [h i j (by omega) hj, h (i + 1) j (by omega) hj]
+/-- The number of rows with the same pairs as p. -/
+private theorem N (p : Fin 9 → Fin 4) :
+    (Finset.univ.filter (e · = e p)).card = if p 0 ≠ p 1 ∧ p = z (p 0) (p 1) then 2 else 1 := by
+  split_ifs with h
+  · rw [Finset.card_eq_two]
+    refine ⟨p, z (p 1) (p 0), fun k => h.1 (congrFun k 0), Finset.ext fun r => ?_⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Finset.mem_singleton]
+    refine ⟨fun k => ?_, ?_⟩
+    · by_cases g : r 0 = p 0
+      · exact .inl (same k g)
+      · exact .inr (swap k g).2.2
+    · rintro (rfl | rfl)
+      · rfl
+      · rw [h.2]
+        exact funext fun j => by rw [e_z, e_z]; exact Multiset.pair_comm _ _
+  · refine Finset.card_eq_one.2 ⟨p, Finset.ext fun r => ?_⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    exact ⟨fun k => by_contra fun g => h (have := swap k fun g' => g (same k g'); ⟨this.1, this.2.1⟩), fun k => k ▸ rfl⟩
 
-lemma CP_Vc {n : ℕ} {f : A n} (h : CP f) : Vc f := by
-  intro i j hi hj
-  rw [h i j hi (by omega), h i (j + 1) hi hj]
+private theorem R_z {p q : Fin 9 → Fin 4} (h : R p q) (hp : p = z (p 0) (p 1)) : q = z (q 0) (q 1) := by
+  have := (per fun j : Fin (7 + 2) => ({q j} : Multiset (Fin 4))).1 fun j => by
+    have := h j
+    rw [hp, e_z, e_z] at this
+    exact add_left_cancel this
+  refine funext fun j => ?_
+  have := this j
+  rw [z]
+  split_ifs at this ⊢ <;> exact Multiset.singleton_inj.1 this
 
-/-! ### Counting sequences of pairs whose multisets have period 2 -/
+private theorem R_comm {p q : Fin 9 → Fin 4} (h : R p q) : R q p := fun j => by rw [add_comm, h j, add_comm]
 
-/-- The multiset of a pair. -/
-def ms (p : P) : M := {p.1, p.2}
+private theorem two : (∑ p, ∑ q, if R p q then 1 else 0) = 19600 := by
+  have s := seq (fun v : Fin 4 × Fin 4 => ({v.1, v.2} : Multiset (Fin 4))) (fun _ _ => True) 7
+  refine Eq.trans ?_ (s.trans (by decide +kernel))
+  rw [Finset.card_filter, ← (Equiv.arrowProdEquivProdArrow (Fin 9) (fun _ => Fin 4) (fun _ => Fin 4)).symm.sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => if_congr ?_ rfl rfl
+  rw [true_and]
+  refine Iff.trans ?_ (per fun j : Fin (7 + 2) => ({p j, q j} : Multiset (Fin 4)))
+  have (a b c d : Fin 4) : ({a, b} + {c, d} : Multiset (Fin 4)) = {a, c} + {b, d} := by
+    simp only [Multiset.insert_eq_cons, ← Multiset.singleton_add]
+    abel
+  exact forall_congr' fun j => iff_of_eq (congrArg₂ Eq (this _ _ _ _) (this _ _ _ _))
 
-/-- Sequences of pairs whose multisets agree at distance 2. -/
-def per2 {K : ℕ} (g : Fin K → P) : Prop :=
-  ∀ i j : Fin K, j.val = i.val + 2 → ms (g i) = ms (g j)
-
-instance {K : ℕ} : DecidablePred (@per2 K) := fun g => by unfold per2; infer_instance
-
-/-- The pairs with the multiset of p. -/
-def cls (p : P) : Finset (P) := univ.filter (fun p' => ms p' = ms p)
-
-lemma cls_card : ∀ p : P, (cls p).card = if p.1 = p.2 then 1 else 2 := by
-  decide +kernel
-
-/-- The entries allowed at position i once the first two entries are p0 and p1. -/
-def tt {K : ℕ} (p0 p1 : P) (i : Fin K) : Finset (P) :=
-  if i.val = 0 then {p0} else if i.val = 1 then {p1} else if i.val % 2 = 0 then cls p0 else cls p1
-
-lemma per2_mod {K : ℕ} {g : Fin K → P} (hg : per2 g) (h2 : 2 ≤ K) :
-    ∀ i : Fin K, ms (g i) = ms (g ⟨i.val % 2, by omega⟩) := by
-  intro i
-  obtain ⟨i, hi⟩ := i
-  induction i using Nat.strong_induction_on with
-  | _ i ih =>
-    by_cases h : i < 2
-    · have e : (⟨i % 2, by omega⟩ : Fin K) = ⟨i, hi⟩ := Fin.ext (Nat.mod_eq_of_lt h)
-      rw [e]
-    · have e := hg ⟨i - 2, by omega⟩ ⟨i, hi⟩ (by simp; omega)
-      rw [← e, ih (i - 2) (by omega) (by omega)]
-      have e2 : (⟨(i - 2) % 2, by omega⟩ : Fin K) = ⟨i % 2, by omega⟩ := Fin.ext (by simp; omega)
-      rw [e2]
-
-lemma fiber_eq {K : ℕ} (h2 : 2 ≤ K) (p0 p1 : P) :
-    (univ.filter (fun g : Fin K → P => per2 g)).filter
-      (fun g => (g ⟨0, by omega⟩, g ⟨1, by omega⟩) = (p0, p1)) =
-      Fintype.piFinset (tt p0 p1) := by
-  ext g
-  simp only [mem_filter, mem_univ, true_and, Fintype.mem_piFinset, Prod.mk.injEq]
-  constructor
-  · rintro ⟨hp, e0, e1⟩ i
-    have hm := per2_mod hp h2 i
-    unfold tt
-    split_ifs with c0 c1 c2
-    · have : i = ⟨0, by omega⟩ := Fin.ext c0
-      rw [this, e0]
-      exact mem_singleton_self _
-    · have : i = ⟨1, by omega⟩ := Fin.ext c1
-      rw [this, e1]
-      exact mem_singleton_self _
-    · simp only [cls, mem_filter, mem_univ, true_and]
-      have e : (⟨i.val % 2, by omega⟩ : Fin K) = ⟨0, by omega⟩ := Fin.ext (by simp [c2])
-      rw [hm, e, e0]
-    · simp only [cls, mem_filter, mem_univ, true_and]
-      have e : (⟨i.val % 2, by omega⟩ : Fin K) = ⟨1, by omega⟩ := Fin.ext (by simp; omega)
-      rw [hm, e, e1]
-  · intro hg
-    have h0 := hg ⟨0, by omega⟩
-    have h1 := hg ⟨1, by omega⟩
-    simp only [tt, if_true, mem_singleton] at h0
-    simp only [tt, show (1 : ℕ) ≠ 0 by omega, if_false, if_true, mem_singleton] at h1
-    refine ⟨fun i j hij => ?_, h0, h1⟩
-    have hj := hg j
-    have hi := hg i
-    have pj : ms (g j) = ms (if j.val % 2 = 0 then p0 else p1) := by
-      unfold tt at hj
-      rw [if_neg (by omega), if_neg (by omega)] at hj
-      split_ifs at hj ⊢ with c
-      · simpa [cls] using hj
-      · simpa [cls] using hj
-    have pi : ms (g i) = ms (if i.val % 2 = 0 then p0 else p1) := by
-      unfold tt at hi
-      by_cases c0 : i.val = 0
-      · rw [if_pos c0, mem_singleton] at hi
-        rw [hi, if_pos (by omega)]
-      · by_cases c1 : i.val = 1
-        · rw [if_neg c0, if_pos c1, mem_singleton] at hi
-          rw [hi, if_neg (by omega)]
-        · rw [if_neg c0, if_neg c1] at hi
-          by_cases c2 : i.val % 2 = 0
-          · rw [if_pos c2] at hi
-            rw [if_pos c2]
-            simpa [cls] using hi
-          · rw [if_neg c2] at hi
-            rw [if_neg c2]
-            simpa [cls] using hi
-    rw [pi, pj, show j.val % 2 = i.val % 2 by omega]
-
-lemma prod_range_par (c0 c1 : ℕ) : ∀ K, 2 ≤ K →
-    ∏ m ∈ range K, (if m = 0 then 1 else if m = 1 then 1 else if m % 2 = 0 then c0 else c1) =
-      c0 ^ ((K + 1) / 2 - 1) * c1 ^ (K / 2 - 1) := by
-  intro K hK
-  induction K with
-  | zero => omega
-  | succ K ih =>
-    rcases Nat.lt_or_ge K 2 with h | h
-    · interval_cases K
-      · omega
-      · simp [Finset.prod_range_succ]
-    · rw [Finset.prod_range_succ, ih h, if_neg (by omega), if_neg (by omega)]
-      rcases Nat.even_or_odd' K with ⟨t, rfl | rfl⟩
-      · obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
-        rw [if_pos (by omega), show (2 * (s + 1) + 1) / 2 - 1 = s by omega,
-          show 2 * (s + 1) / 2 - 1 = s by omega, show (2 * (s + 1) + 1 + 1) / 2 - 1 = s + 1 by omega]
-        ring
-      · obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
-        rw [if_neg (by omega), show (2 * (s + 1) + 1 + 1) / 2 - 1 = s + 1 by omega,
-          show (2 * (s + 1) + 1) / 2 - 1 = s by omega,
-          show (2 * (s + 1) + 1 + 1 + 1) / 2 - 1 = s + 1 by omega]
-        ring
-
-lemma prod_tt {K : ℕ} (h2 : 2 ≤ K) (p0 p1 : P) :
-    ∏ i : Fin K, (tt p0 p1 i).card =
-      (cls p0).card ^ ((K + 1) / 2 - 1) * (cls p1).card ^ (K / 2 - 1) := by
-  have e : ∀ i : Fin K, (tt p0 p1 i).card =
-      (fun m : ℕ => if m = 0 then 1 else if m = 1 then 1 else
-        if m % 2 = 0 then (cls p0).card else (cls p1).card) i.val := by
-    intro i
-    simp only [tt]
-    split_ifs <;> simp
-  rw [Finset.prod_congr rfl (fun i _ => e i), Fin.prod_univ_eq_prod_range
-    (fun m : ℕ => if m = 0 then 1 else if m = 1 then 1 else
-      if m % 2 = 0 then (cls p0).card else (cls p1).card) K]
-  exact prod_range_par _ _ K h2
-
-lemma sum_cls_pow (e : ℕ) : ∑ p : P, (cls p).card ^ e = 4 + 12 * 2 ^ e := by
-  have h : ∀ p : P, (cls p).card ^ e = if p.1 = p.2 then 1 else 2 ^ e := by
-    intro p
-    rw [cls_card]
-    split_ifs <;> simp
-  rw [Finset.sum_congr rfl (fun p _ => h p), Finset.sum_ite, Finset.sum_const, Finset.sum_const,
-    smul_eq_mul, smul_eq_mul, mul_one]
-  have c1 : (univ.filter (fun p : P => p.1 = p.2)).card = 4 := by decide
-  have c2 : (univ.filter (fun p : P => ¬ p.1 = p.2)).card = 12 := by decide
-  rw [c1, c2]
-
-/-- The number of sequences of K >= 2 pairs whose multisets have period 2. -/
-lemma card_per2 {K : ℕ} (h2 : 2 ≤ K) :
-    ((univ : Finset (Fin K → P)).filter per2).card =
-      (4 + 12 * 2 ^ ((K + 1) / 2 - 1)) * (4 + 12 * 2 ^ (K / 2 - 1)) := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun g => (g ⟨0, by omega⟩, g ⟨1, by omega⟩))
-    (t := univ) (by simp)]
-  have hf : ∀ q : (P) × (P),
-      (((univ : Finset (Fin K → P)).filter per2).filter
-        (fun g => (g ⟨0, by omega⟩, g ⟨1, by omega⟩) = q)).card =
-        (cls q.1).card ^ ((K + 1) / 2 - 1) * (cls q.2).card ^ (K / 2 - 1) := by
-    rintro ⟨p0, p1⟩
-    rw [fiber_eq h2 p0 p1, Fintype.card_piFinset, prod_tt h2]
-  rw [Finset.sum_congr rfl (fun q _ => hf q), Fintype.sum_prod_type, ← sum_cls_pow,
-    ← sum_cls_pow, Finset.sum_mul_sum]
-
-/-! ### Arrays with rows of period 2, with columns of period 2, and with both -/
-
-lemma RP_mod {n : ℕ} {f : A n} (h : RP f) (i : ℕ) (hi : i ≤ n) :
-    ∀ j, j < 9 → F f i j = F f i (j % 2) := by
-  intro j hj
-  induction j using Nat.strong_induction_on with
-  | _ j ih =>
-    by_cases h2 : j < 2
-    · rw [Nat.mod_eq_of_lt h2]
-    · have e := h i (j - 2) hi (by omega)
-      rw [show j - 2 + 2 = j by omega] at e
-      rw [← e, ih (j - 2) (by omega) (by omega), show (j - 2) % 2 = j % 2 by omega]
-
-lemma CP_mod {n : ℕ} {f : A n} (h : CP f) (j : ℕ) (hj : j < 9) :
-    ∀ i, i ≤ n → F f i j = F f (i % 2) j := by
-  intro i hi
-  induction i using Nat.strong_induction_on with
-  | _ i ih =>
-    by_cases h2 : i < 2
-    · rw [Nat.mod_eq_of_lt h2]
-    · have e := h (i - 2) j (by omega) hj
-      rw [show i - 2 + 2 = i by omega] at e
-      rw [← e, ih (i - 2) (by omega) (by omega), show (i - 2) % 2 = i % 2 by omega]
-
-/-- Rows of period 2 are determined by their first two entries. -/
-def ofRows {n : ℕ} (g : Fin (n + 1) → P) : A n :=
-  fun i j => if j.val % 2 = 0 then (g i).1 else (g i).2
-
-/-- Columns of period 2 are determined by their first two entries. -/
-def ofCols {n : ℕ} (h : Fin 9 → P) : A n :=
-  fun i j => if i.val % 2 = 0 then (h j).1 else (h j).2
-
-lemma F_ofRows {n : ℕ} (g : Fin (n + 1) → P) (i j : ℕ) (hi : i ≤ n) (hj : j < 9) :
-    F (ofRows g) i j = if j % 2 = 0 then (g ⟨i, by omega⟩).1 else (g ⟨i, by omega⟩).2 := by
-  simp [F, ofRows, show i < n + 1 by omega, hj]
-
-lemma F_ofCols {n : ℕ} (h : Fin 9 → P) (i j : ℕ) (hi : i ≤ n) (hj : j < 9) :
-    F (ofCols (n := n) h) i j = if i % 2 = 0 then (h ⟨j, hj⟩).1 else (h ⟨j, hj⟩).2 := by
-  simp [F, ofCols, show i < n + 1 by omega, hj]
-
-instance {n : ℕ} : DecidablePred (@Valid n) := fun f => by unfold Valid; infer_instance
-
-open Classical in
-lemma card_RV (n : ℕ) :
-    ((univ : S n).filter (fun f => RP f ∧ Vc f)).card =
-      ((univ : Finset (Fin (n + 1) → P)).filter per2).card := by
-  refine Finset.card_bij' (fun f _ => fun i => (f i 0, f i 1)) (fun g _ => ofRows g) ?_ ?_ ?_ ?_
-  · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf ⊢
-    intro i j hij
-    have e := hf.2 i.val 0 (by omega) (by omega)
-    rw [show i.val + 2 = j.val by omega] at e
-    simp only [ms]
-    rw [← F_mk f i 0, ← F_mk f i 1, ← F_mk f j 0, ← F_mk f j 1]
-    exact e
-  · intro g hg
-    simp only [mem_filter, mem_univ, true_and] at hg ⊢
-    refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
-    · rw [F_ofRows g i j hi (by omega), F_ofRows g i (j + 2) hi hj,
-        show (j + 2) % 2 = j % 2 by omega]
-    · rw [F_ofRows g i j (by omega) (by omega), F_ofRows g i (j + 1) (by omega) hj,
-        F_ofRows g (i + 2) j (by omega) (by omega), F_ofRows g (i + 2) (j + 1) (by omega) hj]
-      have e := hg ⟨i, by omega⟩ ⟨i + 2, by omega⟩ rfl
-      simp only [ms] at e
-      by_cases hj2 : j % 2 = 0
-      · rw [if_pos hj2, if_neg (by omega), if_pos hj2, if_neg (by omega)]
-        exact e
-      · rw [if_neg hj2, if_pos (by omega), if_neg hj2, if_pos (by omega), pair_symm,
-          pair_symm (g ⟨i + 2, _⟩).2]
-        exact e
-  · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf
-    funext i j
-    have e := RP_mod hf.1 i.val (by omega) j.val j.isLt
-    rw [F_mk] at e
-    simp only [ofRows]
-    rw [e]
-    by_cases hj2 : j.val % 2 = 0
-    · rw [if_pos hj2, hj2, ← F_mk f i 0]
-      rfl
-    · rw [if_neg hj2, show j.val % 2 = 1 by omega, ← F_mk f i 1]
-      rfl
-  · intro g _
-    funext i
-    simp [ofRows]
-
-open Classical in
-lemma card_CH (n : ℕ) (hn : 1 ≤ n) :
-    ((univ : S n).filter (fun f => CP f ∧ Hc f)).card =
-      ((univ : Finset (Fin 9 → P)).filter per2).card := by
-  refine Finset.card_bij' (fun f _ => fun j => (f ⟨0, by omega⟩ j, f ⟨1, by omega⟩ j))
-    (fun h _ => ofCols h) ?_ ?_ ?_ ?_
-  · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf ⊢
-    intro i j hij
-    have e := hf.2 0 i.val (by omega) (by omega)
-    rw [show i.val + 2 = j.val by omega] at e
-    simp only [ms]
-    rw [← F_mk f ⟨0, by omega⟩ i, ← F_mk f ⟨1, by omega⟩ i, ← F_mk f ⟨0, by omega⟩ j,
-      ← F_mk f ⟨1, by omega⟩ j]
-    exact e
-  · intro h hh
-    simp only [mem_filter, mem_univ, true_and] at hh ⊢
-    refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
-    · rw [F_ofCols h i j (by omega) hj, F_ofCols h (i + 2) j (by omega) hj,
-        show (i + 2) % 2 = i % 2 by omega]
-    · rw [F_ofCols h i j (by omega) (by omega), F_ofCols h (i + 1) j (by omega) (by omega),
-        F_ofCols h i (j + 2) (by omega) hj, F_ofCols h (i + 1) (j + 2) (by omega) hj]
-      have e := hh ⟨j, by omega⟩ ⟨j + 2, hj⟩ rfl
-      simp only [ms] at e
-      by_cases hi2 : i % 2 = 0
-      · rw [if_pos hi2, if_neg (by omega), if_pos hi2, if_neg (by omega)]
-        exact e
-      · rw [if_neg hi2, if_pos (by omega), if_neg hi2, if_pos (by omega), pair_symm,
-          pair_symm (h ⟨j + 2, hj⟩).2]
-        exact e
-  · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf
-    funext i j
-    have e := CP_mod hf.1 j.val j.isLt i.val (by omega)
-    rw [F_mk] at e
-    simp only [ofCols]
-    rw [e]
-    by_cases hi2 : i.val % 2 = 0
-    · rw [if_pos hi2, hi2, ← F_mk f ⟨0, by omega⟩ j]
-    · rw [if_neg hi2, show i.val % 2 = 1 by omega, ← F_mk f ⟨1, by omega⟩ j]
-  · intro h _
-    funext j
-    simp [ofCols]
-
-open Classical in
-lemma card_RC (n : ℕ) (hn : 1 ≤ n) :
-    ((univ : S n).filter (fun f => RP f ∧ CP f)).card = 256 := by
-  have e : ((univ : S n).filter (fun f => RP f ∧ CP f)).card =
-      (univ : Finset (P4)).card := by
-    refine Finset.card_bij'
-      (fun (f : A n) _ => (f ⟨0, by omega⟩ 0, f ⟨0, by omega⟩ 1,
-        f ⟨1, by omega⟩ 0, f ⟨1, by omega⟩ 1))
-      (fun (x : P4) _ => fun (i : Fin (n + 1)) (j : Fin 9) =>
-        if i.val % 2 = 0 then (if j.val % 2 = 0 then x.1 else x.2.1) else
-        (if j.val % 2 = 0 then x.2.2.1 else x.2.2.2)) ?_ ?_ ?_ ?_
-    · intro f _
-      exact mem_univ _
-    · intro x _
-      simp only [mem_filter, mem_univ, true_and]
-      refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
-      · simp [F, show i < n + 1 by omega, show j < 9 by omega, hj, show (j + 2) % 2 = j % 2 by omega]
-      · simp [F, show i < n + 1 by omega, show i + 2 < n + 1 by omega, hj,
-          show (i + 2) % 2 = i % 2 by omega]
-    · intro f hf
-      simp only [mem_filter, mem_univ, true_and] at hf
-      funext i j
-      have e1 := RP_mod hf.1 i.val (by omega) j.val j.isLt
-      have e2 := CP_mod hf.2 (j.val % 2) (by omega) i.val (by omega)
-      rw [F_mk] at e1
-      rw [e1, e2]
-      have q : ∀ a b : ℕ, (ha : a ≤ 1) → (hb : b ≤ 1) →
-          F f a b = f ⟨a, by omega⟩ ⟨b, by omega⟩ := by
-        intro a b ha hb
-        simp [F, show a < n + 1 by omega, show b < 9 by omega]
-      have hi2 : i.val % 2 = 0 ∨ i.val % 2 = 1 := by omega
-      have hj2 : j.val % 2 = 0 ∨ j.val % 2 = 1 := by omega
-      rcases hi2 with hi2 | hi2 <;> rcases hj2 with hj2 | hj2 <;>
-        rw [hi2, hj2, q _ _ (by norm_num) (by norm_num)] <;> simp <;> rfl
-    · intro x _
+private theorem sum (a b : ℕ) : (∑ p, ∑ q, if R p q then ((Finset.univ.filter (e · = e p)).card ^ a * (Finset.univ.filter (e · = e q)).card ^ b : ℤ) else 0) =
+    19344 + (12 * 2 ^ a + 4) * (12 * 2 ^ b + 4) := by
+  have h := Fintype.sum_of_injective (fun v : (Fin 4 × Fin 4) × Fin 4 × Fin 4 => (z v.1.1 v.1.2, z v.2.1 v.2.2))
+    (fun v w h => Prod.ext (Prod.ext (congrFun (congrArg Prod.fst h) 0) (congrFun (congrArg Prod.fst h) 1))
+      (Prod.ext (congrFun (congrArg Prod.snd h) 0) (congrFun (congrArg Prod.snd h) 1)))
+    (fun v => (if v.1.1 ≠ v.1.2 then 2 ^ a else 1) * (if v.2.1 ≠ v.2.2 then 2 ^ b else 1) - 1 : _ → ℤ)
+    (fun v => if R v.1 v.2 then ((Finset.univ.filter (e · = e v.1)).card ^ a * (Finset.univ.filter (e · = e v.2)).card ^ b : ℤ) - 1 else 0)
+    (fun ⟨p, q⟩ g => ?_) fun ⟨⟨x, y⟩, s, t⟩ => ?_
+  · have k : (∑ p, ∑ q, if R p q then (1 : ℤ) else 0) = 19600 := by exact_mod_cast two
+    have u (A : ℤ) : (∑ v : Fin 4 × Fin 4, if v.1 ≠ v.2 then A else 1) = 12 * A + 4 := by
+      rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, show (Finset.univ.filter fun v : Fin 4 × Fin 4 => v.1 ≠ v.2).card = 12 by decide,
+        show (Finset.univ.filter fun v : Fin 4 × Fin 4 => ¬v.1 ≠ v.2).card = 4 by decide]
       simp
-  rw [e]
-  simp [Finset.card_univ]
+    have l := Finset.sum_mul_sum Finset.univ Finset.univ (fun v : Fin 4 × Fin 4 => if v.1 ≠ v.2 then (2 : ℤ) ^ a else 1) fun v : Fin 4 × Fin 4 => if v.1 ≠ v.2 then (2 : ℤ) ^ b else 1
+    rw [u, u] at l
+    rw [Finset.sum_sub_distrib, Fintype.sum_prod_type] at h
+    dsimp only at h l
+    rw [← l] at h
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at h
+    rw [Fintype.sum_prod_type] at h
+    have w (p q) : (if R p q then ((Finset.univ.filter (e · = e p)).card ^ a * (Finset.univ.filter (e · = e q)).card ^ b : ℤ) - 1 else 0) =
+        (if R p q then ((Finset.univ.filter (e · = e p)).card ^ a * (Finset.univ.filter (e · = e q)).card ^ b : ℤ) else 0) - if R p q then 1 else 0 := by
+      split_ifs <;> ring
+    simp only [w, Finset.sum_sub_distrib] at h
+    rw [k] at h
+    linear_combination -h
+  · dsimp only
+    split_ifs with r
+    · rw [N, N, if_neg, if_neg]
+      · simp
+      · exact fun c => g ⟨((p 0, p 1), q 0, q 1), Prod.ext (R_z (R_comm r) c.2).symm c.2.symm⟩
+      · exact fun c => g ⟨((p 0, p 1), q 0, q 1), Prod.ext c.2.symm (R_z r c.2).symm⟩
+    · rfl
+  · have r : R (z x y) (z s t) := fun j => by simp only [e_z]
+    have i (x y) : (z x y 0 ≠ z x y 1 ∧ z x y = z (z x y 0) (z x y 1)) ↔ x ≠ y := ⟨(·.1), fun h => ⟨h, rfl⟩⟩
+    simp only [r, if_true, N, i]
+    split_ifs <;> simp
 
-open Classical in
-/-- The number of (n+1) X 9 arrays with all subblocks carrying the same multiset. -/
-lemma count (n : ℕ) (hn : 1 ≤ n) :
-    ((univ : S n).filter Valid).card + 256 =
-      (4 + 12 * 2 ^ ((n + 1 + 1) / 2 - 1)) * (4 + 12 * 2 ^ ((n + 1) / 2 - 1)) +
-      (4 + 12 * 2 ^ ((9 + 1) / 2 - 1)) * (4 + 12 * 2 ^ (9 / 2 - 1)) := by
-  have hU : ((univ : S n).filter Valid) =
-      ((univ : S n).filter (fun f => RP f ∧ Vc f)) ∪
-      ((univ : S n).filter (fun f => CP f ∧ Hc f)) := by
-    ext f
-    simp only [mem_filter, mem_univ, true_and, mem_union, valid_iff]
-    constructor
-    · rintro ⟨hh, hv⟩
-      rcases dichotomy hh hv with h | h
-      · exact Or.inl ⟨h, hv⟩
-      · exact Or.inr ⟨h, hh⟩
-    · rintro (⟨h, hv⟩ | ⟨h, hh⟩)
-      · exact ⟨RP_Hc h, hv⟩
-      · exact ⟨hh, CP_Vc h⟩
-  have hI : ((univ : S n).filter (fun f => RP f ∧ Vc f)) ∩
-      ((univ : S n).filter (fun f => CP f ∧ Hc f)) =
-      ((univ : S n).filter (fun f => RP f ∧ CP f)) := by
-    ext f
-    simp only [mem_filter, mem_univ, true_and, mem_inter]
-    constructor
-    · rintro ⟨⟨h1, _⟩, h2, _⟩
-      exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩
-      exact ⟨⟨h1, CP_Vc h2⟩, h2, RP_Hc h1⟩
-  rw [hU, ← card_RC n hn, ← hI, Finset.card_union_add_card_inter, card_RV, card_CH n hn,
-    card_per2 (by omega), card_per2 (by omega)]
+private theorem card (n : ℕ) : (a (n + 1) : ℤ) = 9 * 2 ^ n + 3 * (2 ^ ((n + 1) / 2) + 2 ^ (n / 2)) + 1210 := by
+  have c := seq e R n
+  have s := sum ((n + 1) / 2) (n / 2)
+  have h : a (n + 1) = (Finset.univ.filter fun f : Fin (n + 2) → Fin 9 → Fin 4 => R (f 0) (f 1) ∧ ∀ i, e (f i) = if i.val % 2 = 0 then e (f 0) else e (f 1)).card / 16 := by
+    rw [a]
+    refine congrArg (· / _) (congrArg _ (Finset.filter_congr fun f _ => ?_))
+    have b (i : Fin (n + 1)) (j) : blk f i j = e (f i.castSucc) j + e (f i.succ) j := rfl
+    have u (j) := per fun i => e (f i) j
+    simp only [b]
+    refine ⟨fun h => ⟨fun j => h 0 0 j 0, fun i => funext fun j => ?_⟩, fun h => ?_⟩
+    · rw [(u j).1 (fun i => h i 0 j j) i]
+      split_ifs <;> rfl
+    · have k (i j) := ((u j).2 (fun i => by rw [h.2 i]; split_ifs <;> rfl) i).trans (h.1 j)
+      exact fun i i' j j' => (k i j).trans (k i' j').symm
+  have t : (2 : ℤ) ^ ((n + 1) / 2) * 2 ^ (n / 2) = 2 ^ n := by rw [← pow_add, show (n + 1) / 2 + n / 2 = n by omega]
+  rw [h, c]
+  push_cast
+  rw [s, Int.ediv_eq_of_eq_mul_right (by norm_num)]
+  linear_combination 144 * t
 
-/-! ### The closed forms, the recurrence and the generating function -/
+private def v : List ℤ := [0, 1225, 1237, 1258, 1300]
 
-lemma a_valid (n : ℕ) : a n = ((univ : S n).filter Valid).card / 16 :=
-  rfl
+private theorem v_eq : ∀ n < 5, 0 < n → (a n : ℤ) = v[n]! := by
+  rintro (_ | n) h g
+  · omega
+  · rw [card]
+    have : n < 4 := by omega
+    interval_cases n <;> norm_num [v]
 
-lemma ce (t : ℕ) : a (2 * (t + 1)) = 9 * 2 ^ t + 9 * 2 ^ (2 * t + 1) + 1210 := by
-  have h := count (2 * (t + 1)) (by omega)
-  rw [show (2 * (t + 1) + 1 + 1) / 2 - 1 = t + 1 by omega,
-    show (2 * (t + 1) + 1) / 2 - 1 = t by omega] at h
-  rw [a_valid]
-  have e : ((univ : Finset (Fin (2 * (t + 1) + 1) → Fin 9 → Fin 4)).filter Valid).card =
-      16 * (9 * 2 ^ t + 9 * 2 ^ (2 * t + 1) + 1210) := by
-    generalize ((univ : Finset (Fin (2 * (t + 1) + 1) → Fin 9 → Fin 4)).filter Valid).card = c at h
-    rw [show (2 : ℕ) ^ (t + 1) = 2 * 2 ^ t by ring] at h
-    rw [show (2 : ℕ) ^ (2 * t + 1) = 2 * (2 ^ t * 2 ^ t) by ring]
-    norm_num at h
-    nlinarith [h]
-  rw [e, Nat.mul_div_cancel_left _ (by norm_num)]
-
-lemma co (t : ℕ) : a (2 * t + 1) = 9 * 2 ^ (2 * t) + 3 * 2 ^ (t + 1) + 1210 := by
-  have h := count (2 * t + 1) (by omega)
-  rw [show (2 * t + 1 + 1 + 1) / 2 - 1 = t by omega,
-    show (2 * t + 1 + 1) / 2 - 1 = t by omega] at h
-  rw [a_valid]
-  have e : ((univ : Finset (Fin (2 * t + 1 + 1) → Fin 9 → Fin 4)).filter Valid).card =
-      16 * (9 * 2 ^ (2 * t) + 3 * 2 ^ (t + 1) + 1210) := by
-    generalize ((univ : Finset (Fin (2 * t + 1 + 1) → Fin 9 → Fin 4)).filter Valid).card = c at h
-    rw [show (2 : ℕ) ^ (2 * t) = 2 ^ t * 2 ^ t by ring, show (2 : ℕ) ^ (t + 1) = 2 * 2 ^ t by ring]
-    norm_num at h
-    nlinarith [h]
-  rw [e, Nat.mul_div_cancel_left _ (by norm_num)]
-
-/-- Barker's closed form for even n. -/
-theorem closed_even : ∀ n : ℕ, 1 ≤ n → n % 2 = 0 → a n = 9 * 2 ^ (n / 2 - 1) + 9 * 2 ^ (n - 1) + 1210 := by
-  intro n hn he
-  obtain ⟨t, rfl⟩ : ∃ t, n = 2 * (t + 1) := ⟨n / 2 - 1, by omega⟩
-  rw [ce t, show 2 * (t + 1) / 2 - 1 = t by omega, show 2 * (t + 1) - 1 = 2 * t + 1 by omega]
-
-/-- Barker's closed form for odd n. -/
-theorem closed_odd : ∀ n : ℕ, n % 2 = 1 → a n = 9 * 2 ^ (n - 1) + 3 * 2 ^ ((n + 1) / 2) + 1210 := by
-  intro n ho
-  obtain ⟨t, rfl⟩ : ∃ t, n = 2 * t + 1 := ⟨n / 2, by omega⟩
-  rw [co t, show 2 * t + 1 - 1 = 2 * t by omega, show (2 * t + 1 + 1) / 2 = t + 1 by omega]
-
-/-- a(n + 4) = 3 a(n + 3) - 6 a(n + 1) + 4 a(n) for n >= 1. -/
-lemma a_rec (n : ℕ) (hn : 1 ≤ n) :
-    (a (n + 4) : ℤ) = 3 * a (n + 3) - 6 * a (n + 1) + 4 * a n := by
-  rcases Nat.even_or_odd' n with ⟨t, rfl | rfl⟩
-  · obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
-    rw [show 2 * (s + 1) + 4 = 2 * (s + 2 + 1) by ring, show 2 * (s + 1) + 3 = 2 * (s + 2) + 1 by ring,
-      ce (s + 2), co (s + 2), co (s + 1), ce s]
-    push_cast
+private theorem a_rec (m : ℕ) : (a (m + 5) : ℚ) = 3 * a (m + 4) - 6 * a (m + 2) + 4 * a (m + 1) := by
+  have : (a (m + 5) : ℤ) = 3 * a (m + 4) - 6 * a (m + 2) + 4 * a (m + 1) := by
+    simp only [card, show (m + 4 + 1) / 2 = m / 2 + 2 + (m + 1) / 2 - m / 2 by omega, show (m + 4) / 2 = m / 2 + 2 by omega,
+      show (m + 3) / 2 = (m + 1) / 2 + 1 by omega, show (m + 3 + 1) / 2 = m / 2 + 2 by omega, show (m + 1 + 1) / 2 = m / 2 + 1 by omega,
+      show m / 2 + 2 + (m + 1) / 2 - m / 2 = (m + 1) / 2 + 2 by omega]
     ring
-  · rw [show 2 * t + 1 + 4 = 2 * (t + 2) + 1 by ring, show 2 * t + 1 + 3 = 2 * (t + 1 + 1) by ring,
-      show 2 * t + 1 + 1 = 2 * (t + 1) by ring, co (t + 2), ce (t + 1),
-      ce t, co t]
-    push_cast
-    ring
+  exact_mod_cast this
 
-lemma a_one : a 1 = 1225 := by rw [closed_odd 1 (by norm_num)]; norm_num
-lemma a_two : a 2 = 1237 := by rw [closed_even 2 (by norm_num) (by norm_num)]; norm_num
-lemma a_three : a 3 = 1258 := by rw [closed_odd 3 (by norm_num)]; norm_num
-lemma a_four : a 4 = 1300 := by rw [closed_even 4 (by norm_num) (by norm_num)]; norm_num
-
-/-- Barker's g.f.: Sum_{n >= 1} a(n) x^n = x(1225 - 2438x - 2453x^2 + 4876x^3)/((1 - x)(1 - 2x)(1 - 2x^2)). -/
-theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      ((1 - X) * (1 - 2 * X) * (1 - 2 * X ^ 2)) =
-      X * (1225 - 2438 * X - 2453 * X ^ 2 + 4876 * X ^ 3) := by
-  set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
-  have e1 : A * ((1 - X) * (1 - 2 * X) * (1 - 2 * X ^ 2)) =
-      A - A * X ^ 1 * C 3 + A * X ^ 3 * C 6 - A * X ^ 4 * C 4 := by
-    rw [show (C (3 : ℚ) : ℚ⟦X⟧) = 3 from map_ofNat C 3, show (C (6 : ℚ) : ℚ⟦X⟧) = 6 from map_ofNat C 6,
-      show (C (4 : ℚ) : ℚ⟦X⟧) = 4 from map_ofNat C 4]
-    ring
-  have e2 : (X * (1225 - 2438 * X - 2453 * X ^ 2 + 4876 * X ^ 3) : ℚ⟦X⟧) =
-      X ^ 1 * C 1225 - X ^ 2 * C 2438 - X ^ 3 * C 2453 + X ^ 4 * C 4876 := by
-    rw [show (C (1225 : ℚ) : ℚ⟦X⟧) = 1225 from map_ofNat C 1225,
-      show (C (2438 : ℚ) : ℚ⟦X⟧) = 2438 from map_ofNat C 2438,
-      show (C (2453 : ℚ) : ℚ⟦X⟧) = 2453 from map_ofNat C 2453,
-      show (C (4876 : ℚ) : ℚ⟦X⟧) = 4876 from map_ofNat C 4876]
-    ring
-  rw [e1, e2]
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+private theorem gf : mk (fun n => if n < 1 then 0 else (a n : ℚ)) * (-4 * X ^ 4 + 6 * X ^ 3 - 3 * X + 1) = 4876 * X ^ 4 - 2453 * X ^ 3 - 2438 * X ^ 2 + 1225 * X := by
+  have e (k n : ℕ) [k.AtLeastTwo] (φ : PowerSeries ℚ) :
+      coeff n ((OfNat.ofNat k : PowerSeries ℚ) * φ) = OfNat.ofNat k * coeff n φ := by
+    rw [← map_ofNat C, coeff_C_mul]
+  have x (n : ℕ) (φ : PowerSeries ℚ) : coeff n (X * φ) = if 1 ≤ n then coeff (n - 1) φ else 0 := by
+    simpa using coeff_X_pow_mul' φ 1 n
   ext n
-  simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk]
-  rcases n with _ | _ | _ | _ | _ | n
-  · simp
-  · simp [a_one]
-  · simp [a_one, a_two] <;> norm_num
-  · simp [a_one, a_two, a_three] <;> norm_num
-  · simp [a_one, a_two, a_three, a_four] <;> norm_num
-  · have hq : ((a (n + 5) : ℕ) : ℚ) = 3 * a (n + 4) - 6 * a (n + 2) + 4 * a (n + 1) := by
-      have := a_rec (n + 1) (by omega)
-      exact_mod_cast this
-    simp only [if_false, if_true, show ¬ (n + 5 = 0) by omega, show 1 ≤ n + 5 by omega,
-      show 3 ≤ n + 5 by omega, show 4 ≤ n + 5 by omega, show n + 5 - 1 = n + 4 by omega,
-      show n + 5 - 3 = n + 2 by omega, show n + 5 - 4 = n + 1 by omega,
-      show ¬ (n + 4 = 0) by omega, show ¬ (n + 2 = 0) by omega, show ¬ (n + 1 = 0) by omega,
-      show ¬ (n + 5 = 1) by omega, show ¬ (n + 5 = 2) by omega, show ¬ (n + 5 = 3) by omega,
-      show ¬ (n + 5 = 4) by omega]
-    linear_combination hq
+  simp only [mul_comm (mk _), sub_mul, add_mul, one_mul, mul_assoc, map_sub, map_add, map_neg, neg_mul, e, x, coeff_X_pow_mul', coeff_mk,
+    coeff_X_pow, coeff_X, coeff_one]
+  by_cases h : n < 5
+  · have w (k) (hk : k < 5) : (if k < 1 then 0 else (a k : ℚ)) = ((v[k]! : ℤ) : ℚ) := by
+      split_ifs with g
+      · rw [show k = 0 by omega]; rfl
+      · exact congrArg (Int.cast : ℤ → ℚ) (v_eq k hk (by omega))
+    simp only [w _ h, w _ ((Nat.sub_le n _).trans_lt h)]
+    clear w
+    norm_cast
+    revert n
+    decide +kernel
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.1 h)
+    simp [a_rec m] <;> ring
 
-/-- Barker's three conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      ((1 - X) * (1 - 2 * X) * (1 - 2 * X ^ 2)) =
-      X * (1225 - 2438 * X - 2453 * X ^ 2 + 4876 * X ^ 3) ∧
-    (∀ n : ℕ, 1 ≤ n → n % 2 = 0 → a n = 9 * 2 ^ (n / 2 - 1) + 9 * 2 ^ (n - 1) + 1210) ∧
-    (∀ n : ℕ, n % 2 = 1 → a n = 9 * 2 ^ (n - 1) + 3 * 2 ^ ((n + 1) / 2) + 1210) :=
-  ⟨gf, closed_even, closed_odd⟩
-
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 1225 ∧ a 2 = 1237 ∧ a 3 = 1258 ∧ a 4 = 1300 ∧ a 5 = 1378 ∧ a 6 = 1534 ∧ a 7 = 1834 ∧ a 8 = 2434 ∧ a 9 = 3610 ∧ a 10 = 5962 ∧ a 11 = 10618 ∧ a 12 = 19930 :=
-  ⟨by rw [closed_odd 1 (by norm_num)]; norm_num,
-    by rw [closed_even 2 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 3 (by norm_num)]; norm_num,
-    by rw [closed_even 4 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 5 (by norm_num)]; norm_num,
-    by rw [closed_even 6 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 7 (by norm_num)]; norm_num,
-    by rw [closed_even 8 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 9 (by norm_num)]; norm_num,
-    by rw [closed_even 10 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 11 (by norm_num)]; norm_num,
-    by rw [closed_even 12 (by norm_num) (by norm_num)]; norm_num⟩
-
-end OMA.S_oeis_a184038
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a184038.main :=
-  OMA.S_oeis_a184038.conjecture
+theorem OMA.solution : type_of% @OMA.S_oeis_a184038.main := by
+  refine ⟨?_, fun n h g => ?_, fun n g => ?_⟩
+  · have := gf
+    simp only [Nat.lt_one_iff] at this
+    linear_combination this
+  · obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 + 1 := ⟨n / 2 - 1, by omega⟩
+    have := card (2 * k + 1)
+    simp only [show (2 * k + 1 + 1) / 2 = k + 1 by omega, show (2 * k + 1) / 2 = k by omega, Nat.add_sub_cancel] at *
+    zify
+    rw [this]
+    ring
+  · obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 := ⟨n / 2, by omega⟩
+    have := card (2 * k)
+    simp only [show (2 * k + 1 + 1) / 2 = k + 1 by omega, show (2 * k + 1 + 3) / 2 = k + 2 by omega, show (2 * k + 1) / 2 = k by omega,
+      show 2 * k / 2 = k by omega, Nat.add_sub_cancel] at *
+    zify
+    rw [this]
+    ring
